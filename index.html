@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouStream - Movies & Anime</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0b0f19; color: #f8fafc; font-family: system-ui, sans-serif; }
+    .card-hover:hover { transform: translateY(-5px); transition: 0.2s; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="bg-[#111827] border-b border-gray-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-50">
+    <div class="flex items-center gap-2 cursor-pointer" onclick="showSection('home')">
+      <span class="bg-blue-600 text-white font-bold px-2.5 py-1 rounded">Y</span>
+      <span class="text-xl font-bold tracking-wide text-white">You<span class="text-blue-500">Stream</span></span>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="flex-1 max-w-md">
+      <input 
+        type="text" 
+        id="searchInput" 
+        oninput="filterMovies()" 
+        placeholder="Search movies, anime, action..." 
+        class="w-full bg-[#1f2937] text-sm text-white px-4 py-2 rounded-full border border-gray-700 focus:outline-none focus:border-blue-500"
+      />
+    </div>
+
+    <!-- NAV BUTTONS -->
+    <div class="flex items-center gap-3">
+      <button onclick="showSection('home')" class="text-sm text-gray-300 hover:text-white">Home</button>
+      <button id="adminNavBtn" onclick="showSection('admin')" class="hidden text-sm bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded font-medium">+ Admin Upload</button>
+      <button id="loginNavBtn" onclick="showSection('login')" class="text-sm bg-blue-600 hover:bg-blue-500 px-4 py-1.5 rounded font-medium">Login</button>
+      <button id="logoutBtn" onclick="logout()" class="hidden text-sm bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded font-medium">Logout</button>
+    </div>
+  </nav>
+
+  <!-- 1. HOME SECTION (MOVIES & ANIME GRID) -->
+  <main id="homeSection" class="max-w-7xl mx-auto px-6 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-bold">Latest Movies & Anime</h2>
+      <div class="flex gap-2">
+        <button onclick="filterCategory('All')" class="px-3 py-1 text-xs bg-blue-600 rounded-full">All</button>
+        <button onclick="filterCategory('Movie')" class="px-3 py-1 text-xs bg-gray-800 hover:bg-gray-700 rounded-full">Movies</button>
+        <button onclick="filterCategory('Anime')" class="px-3 py-1 text-xs bg-gray-800 hover:bg-gray-700 rounded-full">Anime</button>
+      </div>
+    </div>
+
+    <!-- VIDEO GRID -->
+    <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6"></div>
+  </main>
+
+  <!-- 2. VIDEO PLAYER SECTION -->
+  <section id="playerSection" class="hidden max-w-5xl mx-auto px-6 py-8">
+    <button onclick="showSection('home')" class="mb-4 text-sm text-blue-400 hover:underline">&larr; Back to Home</button>
+    <div class="bg-black rounded-xl overflow-hidden border border-gray-800 shadow-2xl">
+      <video id="videoPlayer" controls class="w-full aspect-video bg-black">
+        <source id="videoSource" src="" type="video/mp4" />
+      </video>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-4 bg-[#111827] p-4 rounded-xl border border-gray-800">
+      <div>
+        <h1 id="playerTitle" class="text-xl font-bold"></h1>
+        <p id="playerDesc" class="text-sm text-gray-400 mt-1"></p>
+      </div>
+      <!-- 1080p / 720p QUALITY SWITCHER -->
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-gray-400">Quality:</span>
+        <button onclick="changeQuality('1080p')" id="btn1080" class="px-3 py-1 text-xs font-bold bg-blue-600 rounded">1080p HD</button>
+        <button onclick="changeQuality('720p')" id="btn720" class="px-3 py-1 text-xs font-bold bg-gray-700 rounded">720p</button>
+      </div>
+    </div>
+    <!-- AD BANNER PLACEHOLDER (MONETIZATION) -->
+    <div class="mt-6 bg-gray-900 border border-dashed border-gray-700 p-4 rounded-lg text-center text-xs text-gray-400">
+      [Ad Space - Yahan Adsterra / Monetag ka Ad Code lagega jisse earning hogi]
+    </div>
+  </section>
+
+  <!-- 3. LOGIN SECTION (5-ATTEMPT LOCK + GOOGLE/MOBILE UI) -->
+  <section id="loginSection" class="hidden max-w-md mx-auto px-6 py-12">
+    <div class="bg-[#111827] p-6 rounded-2xl border border-gray-800 shadow-xl">
+      <h2 class="text-2xl font-bold mb-2">Account Login</h2>
+      <p class="text-xs text-gray-400 mb-6">Admin Demo: <span class="text-blue-400">admin@site.com</span> | Pass: <span class="text-blue-400">admin123</span></p>
+
+      <div id="lockAlert" class="hidden mb-4 p-3 bg-red-900/50 border border-red-600 text-red-200 text-xs rounded"></div>
+
+      <input type="text" id="loginUser" placeholder="Email or Mobile Number" class="w-full mb-3 bg-[#1f2937] text-sm px-4 py-2.5 rounded-lg border border-gray-700" />
+      <input type="password" id="loginPass" placeholder="Password" class="w-full mb-4 bg-[#1f2937] text-sm px-4 py-2.5 rounded-lg border border-gray-700" />
+
+      <button onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-500 py-2.5 rounded-lg font-semibold text-sm">Login</button>
+
+      <div class="my-4 text-center text-xs text-gray-500">OR</div>
+      <button onclick="alert('Live site par yeh Google Account se direct login karega!')" class="w-full bg-white text-gray-900 py-2.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-2">
+        Continue with Google
+      </button>
+    </div>
+  </section>
+
+  <!-- 4. ADMIN UPLOAD PANEL (ONLY FOR YOU) -->
+  <section id="adminSection" class="hidden max-w-xl mx-auto px-6 py-10">
+    <div class="bg-[#111827] p-6 rounded-2xl border border-gray-800">
+      <h2 class="text-xl font-bold mb-4 text-emerald-400">Admin Panel - Upload New Movie / Anime</h2>
+      <div class="space-y-3">
+        <input type="text" id="newTitle" placeholder="Movie / Anime Name (e.g. Solo Leveling)" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
+        <select id="newCategory" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700">
+          <option value="Anime">Anime</option>
+          <option value="Movie">Movie</option>
+        </select>
+        <input type="text" id="newPoster" placeholder="Poster Image URL" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
+        <input type="text" id="newVideo1080" placeholder="1080p Video Link (.mp4)" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
+        <input type="text" id="newVideo720" placeholder="720p Video Link (.mp4)" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
+        <textarea id="newDesc" placeholder="Short Description..." class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700"></textarea>
+        <button onclick="addMovie()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-lg font-bold text-sm">Publish Now</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // SAMPLE MOVIES & ANIME DATA
+    let catalog = JSON.parse(localStorage.getItem('wave_movies')) || [
+      {
+        id: 1,
+        title: "Cyberpunk: Edgerunners (Demo)",
+        category: "Anime",
+        poster: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&q=80",
+        video1080: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        video720: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        desc: "High-action futuristic anime stream in 1080p and 720p."
+      },
+      {
+        id: 2,
+        title: "Interstellar Horizon (Demo)",
+        category: "Movie",
+        poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&q=80",
+        video1080: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        video720: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        desc: "Sci-fi space adventure thriller."
+      },
+      {
+        id: 3,
+        title: "Demon Blade Chronicles (Demo)",
+        category: "Anime",
+        poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80",
+        video1080: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+        video720: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+        desc: "Dark fantasy samurai anime series."
+      }
+    ];
+
+    let currentMovie = null;
+    let currentCategory = 'All';
+    let failedAttempts = 0;
+    let isLocked = false;
+
+    function renderMovies(list) {
+      const grid = document.getElementById('movieGrid');
+      grid.innerHTML = list.map(m => `
+        <div onclick="openPlayer(${m.id})" class="card-hover cursor-pointer bg-[#111827] rounded-xl overflow-hidden border border-gray-800">
+          <div class="relative">
+            <img src="${m.poster}" alt="${m.title}" class="w-full h-64 object-cover" />
+            <span class="absolute top-2 left-2 bg-blue-600 text-[10px] font-bold px-2 py-0.5 rounded">${m.category}</span>
+            <span class="absolute bottom-2 right-2 bg-black/80 text-[10px] px-2 py-0.5 rounded border border-gray-700">1080p</span>
+          </div>
+          <div class="p-3">
+            <h3 class="font-semibold text-sm truncate">${m.title}</h3>
+            <p class="text-xs text-gray-400 truncate mt-1">${m.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterMovies() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = catalog.filter(m => {
+        const matchText = m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.category.toLowerCase().includes(q);
+        const matchCat = currentCategory === 'All' || m.category === currentCategory;
+        return matchText && matchCat;
+      });
+      renderMovies(filtered);
+    }
+
+    function filterCategory(cat) {
+      currentCategory = cat;
+      filterMovies();
+    }
+
+    function openPlayer(id) {
+      currentMovie = catalog.find(m => m.id === id);
+      document.getElementById('playerTitle').innerText = currentMovie.title;
+      document.getElementById('playerDesc').innerText = currentMovie.desc;
+      changeQuality('1080p');
+      showSection('player');
+    }
+
+    function changeQuality(q) {
+      const player = document.getElementById('videoPlayer');
+      const source = document.getElementById('videoSource');
+      const time = player.currentTime;
+      source.src = q === '1080p' ? currentMovie.video1080 : currentMovie.video720;
+      player.load();
+      player.currentTime = time;
+      player.play();
+
+      document.getElementById('btn1080').className = q === '1080p' ? 'px-3 py-1 text-xs font-bold bg-blue-600 rounded' : 'px-3 py-1 text-xs font-bold bg-gray-700 rounded';
+      document.getElementById('btn720').className = q === '720p' ? 'px-3 py-1 text-xs font-bold bg-blue-600 rounded' : 'px-3 py-1 text-xs font-bold bg-gray-700 rounded';
+    }
+
+    function handleLogin() {
+      if (isLocked) return;
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      const alertBox = document.getElementById('lockAlert');
+
+      if (user === 'admin@site.com' && pass === 'admin123') {
+        failedAttempts = 0;
+        alertBox.classList.add('hidden');
+        document.getElementById('adminNavBtn').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        document.getElementById('loginNavBtn').classList.add('hidden');
+        alert('Welcome Admin! Ab upar "+ Admin Upload" button se nayi video daal sakte hain.');
+        showSection('home');
+      } else {
+        failedAttempts++;
+        alertBox.classList.remove('hidden');
+        if (failedAttempts >= 5) {
+          isLocked = true;
+          alertBox.innerText = "Security Lock: Aapne 5 baar galat password dala hai. Account lock ho gaya hai!";
+        } else {
+          alertBox.innerText = `Galat password! Bache hue attempts: ${5 - failedAttempts}`;
+        }
+      }
+    }
+
+    function logout() {
+      document.getElementById('adminNavBtn').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('loginNavBtn').classList.remove('hidden');
+      showSection('home');
+    }
+
+    function addMovie() {
+      const title = document.getElementById('newTitle').value;
+      const category = document.getElementById('newCategory').value;
+      const poster = document.getElementById('newPoster').value || "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80";
+      const video1080 = document.getElementById('newVideo1080').value || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+      const video720 = document.getElementById('newVideo720').value || video1080;
+      const desc = document.getElementById('newDesc').value || "New release added by Admin.";
+
+      if (!title) return alert("Movie/Anime ka naam likhein!");
+
+      catalog.unshift({ id: Date.now(), title, category, poster, video1080, video720, desc });
+      localStorage.setItem('wave_movies', JSON.stringify(catalog));
+      filterMovies();
+      alert("Video site par publish ho gayi!");
+      showSection('home');
+    }
+
+    function showSection(name) {
+      ['homeSection', 'playerSection', 'loginSection', 'adminSection'].forEach(s => document.getElementById(s).classList.add('hidden'));
+      document.getElementById(name + 'Section').classList.remove('hidden');
+    }
+
+    renderMovies(catalog);
+  </script>
+</body>
+</html>
