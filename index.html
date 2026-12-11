@@ -14,13 +14,13 @@
 
   <!-- NAVBAR -->
   <nav class="bg-[#111827] border-b border-gray-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-50">
-    <div class="flex items-center gap-2 cursor-pointer" onclick="showSection('home')">
+    <div class="flex items-center gap-2 cursor-pointer" onclick="handleLogoClick()">
       <span class="bg-blue-600 text-white font-bold px-2.5 py-1 rounded">Y</span>
       <span class="text-xl font-bold tracking-wide text-white">You<span class="text-blue-500">Stream</span></span>
     </div>
 
-    <!-- SEARCH BAR -->
-    <div class="flex-1 max-w-md">
+    <!-- SEARCH BAR (SIRF LOGIN KE BAAD DIKHEGA) -->
+    <div id="navSearchBox" class="hidden flex-1 max-w-md">
       <input 
         type="text" 
         id="searchInput" 
@@ -31,16 +31,42 @@
     </div>
 
     <!-- NAV BUTTONS -->
-    <div class="flex items-center gap-3">
+    <div id="navActions" class="hidden flex items-center gap-3">
       <button onclick="showSection('home')" class="text-sm text-gray-300 hover:text-white">Home</button>
       <button id="adminNavBtn" onclick="showSection('admin')" class="hidden text-sm bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded font-medium">+ Admin Upload</button>
-      <button id="loginNavBtn" onclick="showSection('login')" class="text-sm bg-blue-600 hover:bg-blue-500 px-4 py-1.5 rounded font-medium">Login</button>
-      <button id="logoutBtn" onclick="logout()" class="hidden text-sm bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded font-medium">Logout</button>
+      <button id="logoutBtn" onclick="logout()" class="text-sm bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded font-medium">Logout</button>
     </div>
   </nav>
 
-  <!-- 1. HOME SECTION (MOVIES & ANIME GRID) -->
-  <main id="homeSection" class="max-w-7xl mx-auto px-6 py-8">
+  <!-- 1. LOGIN SECTION (SABSE PEHLE YAHI KHULEGA) -->
+  <section id="loginSection" class="max-w-md mx-auto px-6 py-14">
+    <div class="bg-[#111827] p-7 rounded-2xl border border-gray-800 shadow-2xl">
+      <div class="text-center mb-6">
+        <span class="bg-blue-600 text-white font-bold px-3 py-1.5 rounded text-lg">Y</span>
+        <h2 class="text-2xl font-bold mt-3">Welcome to YouStream</h2>
+        <p class="text-xs text-gray-400 mt-1">Movies aur Anime dekhne ke liye pehle Login karein</p>
+      </div>
+
+      <div id="lockAlert" class="hidden mb-4 p-3 bg-red-900/50 border border-red-600 text-red-200 text-xs rounded"></div>
+
+      <input type="text" id="loginUser" placeholder="Email ya Mobile Number" class="w-full mb-3 bg-[#1f2937] text-sm px-4 py-2.5 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500" />
+      <input type="password" id="loginPass" placeholder="Password" class="w-full mb-4 bg-[#1f2937] text-sm px-4 py-2.5 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500" />
+
+      <button onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-500 py-2.5 rounded-lg font-semibold text-sm">Login / Continue</button>
+
+      <div class="my-4 text-center text-xs text-gray-500">OR</div>
+      <button onclick="googleDemoLogin()" class="w-full bg-white hover:bg-gray-100 text-gray-900 py-2.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-2">
+        Continue with Google
+      </button>
+
+      <p class="text-[11px] text-gray-500 text-center mt-5">
+        Admin Login: <span class="text-blue-400">admin@site.com</span> | Pass: <span class="text-blue-400">admin123</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 2. HOME SECTION (LOGIN KE BAAD KHULEGA) -->
+  <main id="homeSection" class="hidden max-w-7xl mx-auto px-6 py-8">
     <div class="flex items-center justify-between mb-6">
       <h2 class="text-2xl font-bold">Latest Movies & Anime</h2>
       <div class="flex gap-2">
@@ -54,7 +80,7 @@
     <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6"></div>
   </main>
 
-  <!-- 2. VIDEO PLAYER SECTION -->
+  <!-- 3. VIDEO PLAYER SECTION -->
   <section id="playerSection" class="hidden max-w-5xl mx-auto px-6 py-8">
     <button onclick="showSection('home')" class="mb-4 text-sm text-blue-400 hover:underline">&larr; Back to Home</button>
     <div class="bg-black rounded-xl overflow-hidden border border-gray-800 shadow-2xl">
@@ -74,29 +100,9 @@
         <button onclick="changeQuality('720p')" id="btn720" class="px-3 py-1 text-xs font-bold bg-gray-700 rounded">720p</button>
       </div>
     </div>
-    <!-- AD BANNER PLACEHOLDER (MONETIZATION) -->
+    <!-- AD BANNER PLACEHOLDER -->
     <div class="mt-6 bg-gray-900 border border-dashed border-gray-700 p-4 rounded-lg text-center text-xs text-gray-400">
       [Ad Space - Yahan Adsterra / Monetag ka Ad Code lagega jisse earning hogi]
-    </div>
-  </section>
-
-  <!-- 3. LOGIN SECTION (5-ATTEMPT LOCK + GOOGLE/MOBILE UI) -->
-  <section id="loginSection" class="hidden max-w-md mx-auto px-6 py-12">
-    <div class="bg-[#111827] p-6 rounded-2xl border border-gray-800 shadow-xl">
-      <h2 class="text-2xl font-bold mb-2">Account Login</h2>
-      <p class="text-xs text-gray-400 mb-6">Admin Demo: <span class="text-blue-400">admin@site.com</span> | Pass: <span class="text-blue-400">admin123</span></p>
-
-      <div id="lockAlert" class="hidden mb-4 p-3 bg-red-900/50 border border-red-600 text-red-200 text-xs rounded"></div>
-
-      <input type="text" id="loginUser" placeholder="Email or Mobile Number" class="w-full mb-3 bg-[#1f2937] text-sm px-4 py-2.5 rounded-lg border border-gray-700" />
-      <input type="password" id="loginPass" placeholder="Password" class="w-full mb-4 bg-[#1f2937] text-sm px-4 py-2.5 rounded-lg border border-gray-700" />
-
-      <button onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-500 py-2.5 rounded-lg font-semibold text-sm">Login</button>
-
-      <div class="my-4 text-center text-xs text-gray-500">OR</div>
-      <button onclick="alert('Live site par yeh Google Account se direct login karega!')" class="w-full bg-white text-gray-900 py-2.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-2">
-        Continue with Google
-      </button>
     </div>
   </section>
 
@@ -120,7 +126,6 @@
   </section>
 
   <script>
-    // SAMPLE MOVIES & ANIME DATA
     let catalog = JSON.parse(localStorage.getItem('wave_movies')) || [
       {
         id: 1,
@@ -155,6 +160,7 @@
     let currentCategory = 'All';
     let failedAttempts = 0;
     let isLocked = false;
+    let isLoggedIn = false;
 
     function renderMovies(list) {
       const grid = document.getElementById('movieGrid');
@@ -189,6 +195,7 @@
     }
 
     function openPlayer(id) {
+      if (!isLoggedIn) return showSection('login');
       currentMovie = catalog.find(m => m.id === id);
       document.getElementById('playerTitle').innerText = currentMovie.title;
       document.getElementById('playerDesc').innerText = currentMovie.desc;
@@ -209,37 +216,67 @@
       document.getElementById('btn720').className = q === '720p' ? 'px-3 py-1 text-xs font-bold bg-blue-600 rounded' : 'px-3 py-1 text-xs font-bold bg-gray-700 rounded';
     }
 
+    function enterApp(isAdmin) {
+      isLoggedIn = true;
+      failedAttempts = 0;
+      document.getElementById('lockAlert').classList.add('hidden');
+      document.getElementById('navSearchBox').classList.remove('hidden');
+      document.getElementById('navActions').classList.remove('hidden');
+      if (isAdmin) {
+        document.getElementById('adminNavBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('adminNavBtn').classList.add('hidden');
+      }
+      showSection('home');
+    }
+
     function handleLogin() {
       if (isLocked) return;
       const user = document.getElementById('loginUser').value.trim();
       const pass = document.getElementById('loginPass').value.trim();
       const alertBox = document.getElementById('lockAlert');
 
-      if (user === 'admin@site.com' && pass === 'admin123') {
-        failedAttempts = 0;
-        alertBox.classList.add('hidden');
-        document.getElementById('adminNavBtn').classList.remove('hidden');
-        document.getElementById('logoutBtn').classList.remove('hidden');
-        document.getElementById('loginNavBtn').classList.add('hidden');
-        alert('Welcome Admin! Ab upar "+ Admin Upload" button se nayi video daal sakte hain.');
-        showSection('home');
-      } else {
-        failedAttempts++;
+      if (!user || !pass) {
         alertBox.classList.remove('hidden');
-        if (failedAttempts >= 5) {
-          isLocked = true;
-          alertBox.innerText = "Security Lock: Aapne 5 baar galat password dala hai. Account lock ho gaya hai!";
+        alertBox.innerText = "Please Email/Mobile aur Password dono bharein!";
+        return;
+      }
+
+      if (user === 'admin@site.com') {
+        if (pass === 'admin123') {
+          enterApp(true);
         } else {
-          alertBox.innerText = `Galat password! Bache hue attempts: ${5 - failedAttempts}`;
+          failedAttempts++;
+          alertBox.classList.remove('hidden');
+          if (failedAttempts >= 5) {
+            isLocked = true;
+            alertBox.innerText = "Security Lock: Aapne 5 baar galat password dala hai. Account lock ho gaya hai!";
+          } else {
+            alertBox.innerText = `Galat password! Bache hue attempts: ${5 - failedAttempts}`;
+          }
         }
+      } else {
+        // Normal User Login
+        enterApp(false);
       }
     }
 
+    function googleDemoLogin() {
+      enterApp(false);
+    }
+
     function logout() {
+      isLoggedIn = false;
+      document.getElementById('videoPlayer').pause();
+      document.getElementById('navSearchBox').classList.add('hidden');
+      document.getElementById('navActions').classList.add('hidden');
       document.getElementById('adminNavBtn').classList.add('hidden');
-      document.getElementById('logoutBtn').classList.add('hidden');
-      document.getElementById('loginNavBtn').classList.remove('hidden');
-      showSection('home');
+      showSection('login');
+    }
+
+    function handleLogoClick() {
+      if (isLoggedIn) showSection('home');
+      else showSection('login');
     }
 
     function addMovie() {
@@ -260,7 +297,7 @@
     }
 
     function showSection(name) {
-      ['homeSection', 'playerSection', 'loginSection', 'adminSection'].forEach(s => document.getElementById(s).classList.add('hidden'));
+      ['loginSection', 'homeSection', 'playerSection', 'adminSection'].forEach(s => document.getElementById(s).classList.add('hidden'));
       document.getElementById(name + 'Section').classList.remove('hidden');
     }
 
