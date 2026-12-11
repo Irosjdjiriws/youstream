@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YouStream - Movies & Anime</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { background-color: #0b0f19; color: #f8fafc; font-family: system-ui, sans-serif; }
     .card-hover:hover { transform: translateY(-5px); transition: 0.2s; }
@@ -58,10 +59,6 @@
       <button onclick="googleDemoLogin()" class="w-full bg-white hover:bg-gray-100 text-gray-900 py-2.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-2">
         Continue with Google
       </button>
-
-      <p class="text-[11px] text-gray-500 text-center mt-5">
-        Admin Login: <span class="text-blue-400">admin@site.com</span> | Pass: <span class="text-blue-400">admin123</span>
-      </p>
     </div>
   </section>
 
@@ -82,11 +79,12 @@
 
   <!-- 3. VIDEO PLAYER SECTION -->
   <section id="playerSection" class="hidden max-w-5xl mx-auto px-6 py-8">
-    <button onclick="showSection('home')" class="mb-4 text-sm text-blue-400 hover:underline">&larr; Back to Home</button>
+    <button onclick="backToHome()" class="mb-4 text-sm text-blue-400 hover:underline">&larr; Back to Home</button>
     <div class="bg-black rounded-xl overflow-hidden border border-gray-800 shadow-2xl">
       <video id="videoPlayer" controls class="w-full aspect-video bg-black">
         <source id="videoSource" src="" type="video/mp4" />
       </video>
+      <iframe id="embedPlayer" class="hidden w-full aspect-video bg-black" frameborder="0" allowfullscreen></iframe>
     </div>
     <div class="mt-4 flex flex-wrap items-center justify-between gap-4 bg-[#111827] p-4 rounded-xl border border-gray-800">
       <div>
@@ -117,16 +115,21 @@
           <option value="Movie">Movie</option>
         </select>
         <input type="text" id="newPoster" placeholder="Poster Image URL" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
-        <input type="text" id="newVideo1080" placeholder="1080p Video Link (.mp4)" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
-        <input type="text" id="newVideo720" placeholder="720p Video Link (.mp4)" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
+        <input type="text" id="newVideo1080" placeholder="1080p Video Link (.mp4 ya Embed URL)" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
+        <input type="text" id="newVideo720" placeholder="720p Video Link (.mp4 ya Embed URL)" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
         <textarea id="newDesc" placeholder="Short Description..." class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700"></textarea>
-        <button onclick="addMovie()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-lg font-bold text-sm">Publish Now</button>
+        <button id="publishBtn" onclick="addMovie()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-lg font-bold text-sm">Publish Now (Live Database)</button>
       </div>
     </div>
   </section>
 
   <script>
-    let catalog = JSON.parse(localStorage.getItem('wave_movies')) || [
+    // SUPABASE CONNECTION
+    const SUPABASE_URL = 'https://orizanoucuzbkerpjmsx.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_zXDKu9zNqCxjXYRDOdIEIw_TQOF_RYL';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const demoCatalog = [
       {
         id: 1,
         title: "Cyberpunk: Edgerunners (Demo)",
@@ -134,7 +137,7 @@
         poster: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&q=80",
         video1080: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
         video720: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-        desc: "High-action futuristic anime stream in 1080p and 720p."
+        description: "High-action futuristic anime stream in 1080p and 720p."
       },
       {
         id: 2,
@@ -143,7 +146,7 @@
         poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&q=80",
         video1080: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
         video720: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-        desc: "Sci-fi space adventure thriller."
+        description: "Sci-fi space adventure thriller."
       },
       {
         id: 3,
@@ -152,15 +155,30 @@
         poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80",
         video1080: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
         video720: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
-        desc: "Dark fantasy samurai anime series."
+        description: "Dark fantasy samurai anime series."
       }
     ];
 
+    let catalog = [...demoCatalog];
     let currentMovie = null;
     let currentCategory = 'All';
     let failedAttempts = 0;
     let isLocked = false;
     let isLoggedIn = false;
+
+    async function loadMoviesFromDB() {
+      const { data, error } = await db
+        .from('movies')
+        .select('*')
+        .order('id', { ascending: false });
+
+      if (!error && data && data.length > 0) {
+        catalog = [...data, ...demoCatalog];
+      } else {
+        catalog = [...demoCatalog];
+      }
+      filterMovies();
+    }
 
     function renderMovies(list) {
       const grid = document.getElementById('movieGrid');
@@ -173,7 +191,7 @@
           </div>
           <div class="p-3">
             <h3 class="font-semibold text-sm truncate">${m.title}</h3>
-            <p class="text-xs text-gray-400 truncate mt-1">${m.desc}</p>
+            <p class="text-xs text-gray-400 truncate mt-1">${m.description || m.desc || ''}</p>
           </div>
         </div>
       `).join('');
@@ -182,7 +200,8 @@
     function filterMovies() {
       const q = document.getElementById('searchInput').value.toLowerCase();
       const filtered = catalog.filter(m => {
-        const matchText = m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.category.toLowerCase().includes(q);
+        const descText = (m.description || m.desc || '').toLowerCase();
+        const matchText = m.title.toLowerCase().includes(q) || descText.includes(q) || m.category.toLowerCase().includes(q);
         const matchCat = currentCategory === 'All' || m.category === currentCategory;
         return matchText && matchCat;
       });
@@ -198,22 +217,41 @@
       if (!isLoggedIn) return showSection('login');
       currentMovie = catalog.find(m => m.id === id);
       document.getElementById('playerTitle').innerText = currentMovie.title;
-      document.getElementById('playerDesc').innerText = currentMovie.desc;
+      document.getElementById('playerDesc').innerText = currentMovie.description || currentMovie.desc || '';
       changeQuality('1080p');
       showSection('player');
     }
 
     function changeQuality(q) {
       const player = document.getElementById('videoPlayer');
+      const embed = document.getElementById('embedPlayer');
       const source = document.getElementById('videoSource');
-      const time = player.currentTime;
-      source.src = q === '1080p' ? currentMovie.video1080 : currentMovie.video720;
-      player.load();
-      player.currentTime = time;
-      player.play();
+      const link = q === '1080p' ? currentMovie.video1080 : currentMovie.video720;
+
+      if (link && (link.includes('.mp4') || link.includes('.webm'))) {
+        embed.classList.add('hidden');
+        embed.src = '';
+        player.classList.remove('hidden');
+        const time = player.currentTime || 0;
+        source.src = link;
+        player.load();
+        player.currentTime = time;
+        player.play();
+      } else {
+        player.pause();
+        player.classList.add('hidden');
+        embed.classList.remove('hidden');
+        embed.src = link;
+      }
 
       document.getElementById('btn1080').className = q === '1080p' ? 'px-3 py-1 text-xs font-bold bg-blue-600 rounded' : 'px-3 py-1 text-xs font-bold bg-gray-700 rounded';
       document.getElementById('btn720').className = q === '720p' ? 'px-3 py-1 text-xs font-bold bg-blue-600 rounded' : 'px-3 py-1 text-xs font-bold bg-gray-700 rounded';
+    }
+
+    function backToHome() {
+      document.getElementById('videoPlayer').pause();
+      document.getElementById('embedPlayer').src = '';
+      showSection('home');
     }
 
     function enterApp(isAdmin) {
@@ -227,6 +265,7 @@
       } else {
         document.getElementById('adminNavBtn').classList.add('hidden');
       }
+      loadMoviesFromDB();
       showSection('home');
     }
 
@@ -256,7 +295,6 @@
           }
         }
       } else {
-        // Normal User Login
         enterApp(false);
       }
     }
@@ -268,6 +306,7 @@
     function logout() {
       isLoggedIn = false;
       document.getElementById('videoPlayer').pause();
+      document.getElementById('embedPlayer').src = '';
       document.getElementById('navSearchBox').classList.add('hidden');
       document.getElementById('navActions').classList.add('hidden');
       document.getElementById('adminNavBtn').classList.add('hidden');
@@ -279,20 +318,40 @@
       else showSection('login');
     }
 
-    function addMovie() {
-      const title = document.getElementById('newTitle').value;
+    async function addMovie() {
+      const title = document.getElementById('newTitle').value.trim();
       const category = document.getElementById('newCategory').value;
-      const poster = document.getElementById('newPoster').value || "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80";
-      const video1080 = document.getElementById('newVideo1080').value || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
-      const video720 = document.getElementById('newVideo720').value || video1080;
-      const desc = document.getElementById('newDesc').value || "New release added by Admin.";
+      const poster = document.getElementById('newPoster').value.trim() || "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80";
+      const video1080 = document.getElementById('newVideo1080').value.trim() || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+      const video720 = document.getElementById('newVideo720').value.trim() || video1080;
+      const description = document.getElementById('newDesc').value.trim() || "New release added by Admin.";
 
       if (!title) return alert("Movie/Anime ka naam likhein!");
 
-      catalog.unshift({ id: Date.now(), title, category, poster, video1080, video720, desc });
-      localStorage.setItem('wave_movies', JSON.stringify(catalog));
-      filterMovies();
-      alert("Video site par publish ho gayi!");
+      const btn = document.getElementById('publishBtn');
+      btn.innerText = "Publishing...";
+      btn.disabled = true;
+
+      const { error } = await db
+        .from('movies')
+        .insert([{ title, category, poster, video1080, video720, description }]);
+
+      btn.innerText = "Publish Now (Live Database)";
+      btn.disabled = false;
+
+      if (error) {
+        alert("Upload error: " + error.message);
+        return;
+      }
+
+      document.getElementById('newTitle').value = '';
+      document.getElementById('newPoster').value = '';
+      document.getElementById('newVideo1080').value = '';
+      document.getElementById('newVideo720').value = '';
+      document.getElementById('newDesc').value = '';
+
+      await loadMoviesFromDB();
+      alert("Video live database par publish ho gayi! Ab sabhi users ko dikhegi.");
       showSection('home');
     }
 
@@ -301,7 +360,7 @@
       document.getElementById(name + 'Section').classList.remove('hidden');
     }
 
-    renderMovies(catalog);
+    loadMoviesFromDB();
   </script>
 </body>
 </html>
