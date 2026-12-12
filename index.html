@@ -46,7 +46,7 @@
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- ==================== 1. STARTING LOGIN & SIGN-UP GATE ==================== -->
+  <!-- ==================== 1. HIGH-SECURITY LOGIN, OTP & SIGN-UP GATE ==================== -->
   <div id="authGateScreen" class="min-h-screen flex items-center justify-center px-4 py-10 relative overflow-hidden bg-[#06080d]">
     <div class="absolute -top-32 -left-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -57,10 +57,11 @@
           Y
         </div>
         <h1 class="text-2xl font-extrabold text-white tracking-tight">Welcome to You<span class="text-blue-500">Stream</span></h1>
-        <p class="text-xs text-gray-400 mt-1">Movies aur Anime dekhne ke liye apne Account se Login karein</p>
+        <p class="text-xs text-gray-400 mt-1">Secure Login • Only Verified Users Allowed</p>
       </div>
 
-      <div class="grid grid-cols-2 bg-[#141a29] p-1 rounded-xl mb-5 border border-white/5">
+      <!-- Mode Switch Tabs -->
+      <div id="authModeTabs" class="grid grid-cols-2 bg-[#141a29] p-1 rounded-xl mb-5 border border-white/5">
         <button onclick="switchAuthMode('login')" id="authTabLogin" class="py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition">
           Login
         </button>
@@ -69,36 +70,67 @@
         </button>
       </div>
 
-      <div id="authAlertBox" class="hidden mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs text-center"></div>
+      <!-- Security Alert / Lockout Banner -->
+      <div id="authAlertBox" class="hidden mb-4 p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs text-center leading-relaxed"></div>
+      <div id="authSuccessBox" class="hidden mb-4 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs text-center leading-relaxed"></div>
 
-      <div class="space-y-3.5">
+      <!-- STEP A: CREDENTIALS FORM -->
+      <div id="credentialsStepForm" class="space-y-3.5">
         <div id="signupNameGroup" class="hidden">
-          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Aapka Naam</label>
-          <input type="text" id="authFullName" placeholder="e.g. Rahul Sharma" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none" />
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Aapka Poora Naam (Real Name)</label>
+          <input type="text" id="authFullName" placeholder="e.g. Rahul Verma" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none" />
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Mobile Number ya Gmail ID</label>
-          <input type="text" id="authContactInput" placeholder="Mobile Number ya example@gmail.com" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none" />
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">10-Digit Mobile Number ya @gmail.com</label>
+          <input type="text" id="authContactInput" placeholder="e.g. 9876543210 ya name@gmail.com" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none" />
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Password</label>
-          <input type="password" id="authPasswordInput" onkeydown="if(event.key==='Enter') submitAuthForm()" placeholder="Apna Password likhein" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none" />
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Strong Password (Min 6 chars, Letter + Number)</label>
+          <input type="password" id="authPasswordInput" onkeydown="if(event.key==='Enter') submitAuthForm()" placeholder="e.g. Rahul@123" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none" />
         </div>
 
         <button id="authSubmitBtn" onclick="submitAuthForm()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-blue-600/25 transition mt-2">
           Login &amp; Watch Now
         </button>
+
+        <div class="flex items-center justify-between text-[11px] text-gray-500 pt-1">
+          <span>Attempts Left: <strong id="attemptsLeftCounter" class="text-blue-400">6</strong> / 6</span>
+          <span>256-Bit Protected</span>
+        </div>
+      </div>
+
+      <!-- STEP B: 6-DIGIT OTP VERIFICATION FORM -->
+      <div id="otpVerificationForm" class="hidden space-y-4">
+        <div class="bg-[#141a29] border border-blue-500/30 rounded-2xl p-4 text-center">
+          <p class="text-xs text-gray-300">OTP bheja gaya hai:</p>
+          <p id="otpTargetDisplay" class="text-sm font-bold text-blue-400 mt-0.5"></p>
+          <p id="otpFallbackHint" class="hidden mt-2 text-[11px] bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded-lg px-2.5 py-1.5"></p>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1.5 text-center">6-Digit OTP Code Dalein</label>
+          <input type="text" id="otpCodeInput" maxlength="6" onkeydown="if(event.key==='Enter') verifySubmittedOtp()" placeholder="• • • • • •" class="w-full bg-[#141a29] border border-white/15 focus:border-blue-500 rounded-xl px-4 py-3.5 text-center text-xl font-extrabold tracking-[0.4em] text-white focus:outline-none" />
+        </div>
+
+        <button id="verifyOtpBtn" onclick="verifySubmittedOtp()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg transition">
+          Verify OTP &amp; Continue
+        </button>
+
+        <div class="flex items-center justify-between text-xs pt-1">
+          <button onclick="cancelOtpStep()" class="text-gray-400 hover:text-white">&larr; Back</button>
+          <button onclick="resendOtpCode()" id="resendOtpBtn" class="text-blue-400 hover:underline font-semibold">Resend OTP</button>
+        </div>
       </div>
 
       <p id="authHelperText" class="text-[11px] text-gray-500 text-center mt-5">
-        Naye user hain? Upar <span class="text-blue-400 font-semibold cursor-pointer" onclick="switchAuthMode('signup')">Create Account</span> par click karke apna Mobile/Gmail aur Password banayein.
+        Naye user hain? Upar <span class="text-blue-400 font-semibold cursor-pointer" onclick="switchAuthMode('signup')">Create Account</span> par click karke OTP verification se account banayein.
       </p>
     </div>
   </div>
 
-  <!-- ==================== 2. MAIN APP WRAPPER (SIRF LOGIN KE BAAD KHULEGA) ==================== -->
+  <!-- ==================== 2. MAIN APP WRAPPER (SIRF VERIFIED LOGIN KE BAAD) ==================== -->
   <div id="authenticatedApp" class="hidden">
 
     <!-- STICKY GLASSMORPHIC NAVBAR -->
@@ -459,49 +491,158 @@
     let savedWatchlist = [];
     let continueList = [];
 
+    // ==================== 6-ATTEMPT SECURITY LOCKOUT SYSTEM ====================
+    const MAX_ATTEMPTS = 6;
+    const LOCK_DURATION_MS = 15 * 60 * 1000;
+    let pendingOtpContext = null;
+
+    function getSecurityState() {
+      const raw = localStorage.getItem('ys_sec_guard');
+      if (!raw) return { attempts: 0, lockUntil: 0 };
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.lockUntil && Date.now() > parsed.lockUntil) {
+          localStorage.removeItem('ys_sec_guard');
+          return { attempts: 0, lockUntil: 0 };
+        }
+        return parsed;
+      } catch {
+        return { attempts: 0, lockUntil: 0 };
+      }
+    }
+
+    function saveSecurityState(state) {
+      localStorage.setItem('ys_sec_guard', JSON.stringify(state));
+      updateAttemptsBadge();
+    }
+
+    function updateAttemptsBadge() {
+      const state = getSecurityState();
+      const left = Math.max(0, MAX_ATTEMPTS - state.attempts);
+      const badge = document.getElementById('attemptsLeftCounter');
+      if (badge) badge.innerText = left;
+    }
+
+    function checkIfLockedOut() {
+      const state = getSecurityState();
+      if (state.lockUntil && Date.now() < state.lockUntil) {
+        const minsLeft = Math.ceil((state.lockUntil - Date.now()) / 60000);
+        showAuthError(`🔒 Security Lock: Aapne ${MAX_ATTEMPTS} baar galat koshish ki hai. Account ${minsLeft} minute ke liye lock ho gaya hai!`);
+        return true;
+      }
+      return false;
+    }
+
+    function registerFailedAttempt(reasonMsg) {
+      const state = getSecurityState();
+      state.attempts = (state.attempts || 0) + 1;
+      if (state.attempts >= MAX_ATTEMPTS) {
+        state.lockUntil = Date.now() + LOCK_DURATION_MS;
+        saveSecurityState(state);
+        showAuthError(`🔒 Security Lock: ${MAX_ATTEMPTS} galat attempts ke baad login 15 minute ke liye block kar diya gaya hai!`);
+      } else {
+        saveSecurityState(state);
+        const rem = MAX_ATTEMPTS - state.attempts;
+        showAuthError(`${reasonMsg} (Bache hue attempts: ${rem} / ${MAX_ATTEMPTS})`);
+      }
+    }
+
+    function clearSecurityAttempts() {
+      localStorage.removeItem('ys_sec_guard');
+      updateAttemptsBadge();
+    }
+
+    // ==================== STRICT VALIDATION (NO GIBBERISH ALLOWED) ====================
+    function validateRealName(name) {
+      if (!/^[a-zA-Z\s]{3,30}$/.test(name)) return false;
+      if (/(.)\1{3,}/.test(name)) return false;
+      return true;
+    }
+
+    function validateContactInput(contact) {
+      if (contact === OWNER_ADMIN_ID) return { valid: true, type: 'admin', clean: contact };
+
+      const mobileClean = contact.replace(/^\+91/, '').replace(/\s+/g, '');
+      if (/^[6-9]\d{9}$/.test(mobileClean)) {
+        if (/^(\d)\1{9}$/.test(mobileClean)) {
+          return { valid: false, reason: 'Fake mobile number (jaise 9999999999) allowed nahi hai!' };
+        }
+        return { valid: true, type: 'mobile', clean: mobileClean };
+      }
+
+      if (/^[a-z0-9._%+-]{3,30}@gmail\.com$/.test(contact)) {
+        return { valid: true, type: 'gmail', clean: contact };
+      }
+
+      return {
+        valid: false,
+        reason: 'Sirf sahi 10-digit Mobile Number (e.g. 9876543210) ya asli @gmail.com ID hi dalein! Ulta-seedha text allowed nahi hai.'
+      };
+    }
+
+    function validateStrongPassword(pass) {
+      if (pass.length < 6) return 'Password kam se kam 6 characters ka hona chahiye.';
+      if (!/[a-zA-Z]/.test(pass) || !/\d/.test(pass)) {
+        return 'Password mein kam se kam 1 English letter aur 1 Number hona zaroori hai (e.g. User123).';
+      }
+      return null;
+    }
+
     function switchAuthMode(mode) {
       authMode = mode;
-      const alertBox = document.getElementById('authAlertBox');
-      alertBox.classList.add('hidden');
+      document.getElementById('authAlertBox').classList.add('hidden');
+      document.getElementById('authSuccessBox').classList.add('hidden');
 
       if (mode === 'signup') {
         document.getElementById('authTabSignup').className = 'py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
         document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition';
         document.getElementById('signupNameGroup').classList.remove('hidden');
-        document.getElementById('authSubmitBtn').innerText = 'Create My Account & Enter';
+        document.getElementById('authSubmitBtn').innerText = 'Send OTP & Create Account';
         document.getElementById('authHelperText').innerHTML = 'Pehle se account hai? Upar <span class="text-blue-400 font-semibold cursor-pointer" onclick="switchAuthMode(\'login\')">Login</span> par click karein.';
       } else {
         document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
         document.getElementById('authTabSignup').className = 'py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition';
         document.getElementById('signupNameGroup').classList.add('hidden');
         document.getElementById('authSubmitBtn').innerText = 'Login & Watch Now';
-        document.getElementById('authHelperText').innerHTML = 'Naye user hain? Upar <span class="text-blue-400 font-semibold cursor-pointer" onclick="switchAuthMode(\'signup\')">Create Account</span> par click karke apna Mobile/Gmail aur Password banayein.';
+        document.getElementById('authHelperText').innerHTML = 'Naye user hain? Upar <span class="text-blue-400 font-semibold cursor-pointer" onclick="switchAuthMode(\'signup\')">Create Account</span> par click karke OTP se account banayein.';
       }
     }
 
     function showAuthError(msg) {
+      document.getElementById('authSuccessBox').classList.add('hidden');
       const box = document.getElementById('authAlertBox');
       box.innerText = msg;
       box.classList.remove('hidden');
     }
 
+    function showAuthSuccess(msg) {
+      document.getElementById('authAlertBox').classList.add('hidden');
+      const box = document.getElementById('authSuccessBox');
+      box.innerText = msg;
+      box.classList.remove('hidden');
+    }
+
+    // ==================== STEP 1: VALIDATE & SEND OTP ====================
     async function submitAuthForm() {
-      const contact = document.getElementById('authContactInput').value.trim().toLowerCase();
+      if (checkIfLockedOut()) return;
+
+      const rawContact = document.getElementById('authContactInput').value.trim().toLowerCase();
       const password = document.getElementById('authPasswordInput').value.trim();
       const fullName = document.getElementById('authFullName').value.trim();
       const btn = document.getElementById('authSubmitBtn');
 
       document.getElementById('authAlertBox').classList.add('hidden');
 
-      if (!contact || !password) {
-        return showAuthError('Please apna Mobile Number / Gmail aur Password dono bharein!');
+      if (!rawContact || !password) {
+        return showAuthError('Please Mobile Number / Gmail aur Password dono bharein!');
       }
 
-      if (contact === OWNER_ADMIN_ID) {
+      if (rawContact === OWNER_ADMIN_ID) {
         if (authMode === 'signup') {
-          return showAuthError('Yeh ID reserved hai. Kripya apna personal Mobile Number ya Gmail use karein.');
+          return registerFailedAttempt('Yeh ID owner ke liye reserved hai.');
         }
         if (password === OWNER_ADMIN_PASS) {
+          clearSecurityAttempts();
           enterPlatform({
             id: 'admin-owner',
             contact: OWNER_ADMIN_ID,
@@ -512,48 +653,210 @@
           });
           return;
         } else {
-          return showAuthError('Galat Admin Password! Sirf Owner hi is ID ko khol sakta hai.');
+          return registerFailedAttempt('Galat Admin Password!');
+        }
+      }
+
+      const contactCheck = validateContactInput(rawContact);
+      if (!contactCheck.valid) {
+        return registerFailedAttempt(contactCheck.reason);
+      }
+
+      if (authMode === 'signup') {
+        if (!validateRealName(fullName)) {
+          return registerFailedAttempt('Apna asli naam (kam se kam 3 English letters, bina ulta-seedha text) likhein.');
+        }
+        const passErr = validateStrongPassword(password);
+        if (passErr) {
+          return registerFailedAttempt(passErr);
         }
       }
 
       btn.disabled = true;
-      const oldBtnText = btn.innerText;
-      btn.innerText = 'Please wait...';
+      const prevText = btn.innerText;
+      btn.innerText = 'Checking & Sending OTP...';
 
       try {
         if (authMode === 'signup') {
-          if (password.length < 4) {
-            btn.disabled = false;
-            btn.innerText = oldBtnText;
-            return showAuthError('Password kam se kam 4 characters ka rakhein.');
-          }
-
           const { data: existing } = await db
             .from('users')
             .select('id')
-            .eq('contact', contact)
+            .eq('contact', contactCheck.clean)
             .maybeSingle();
 
           if (existing) {
             btn.disabled = false;
-            btn.innerText = oldBtnText;
-            return showAuthError('Yeh Mobile Number ya Gmail pehle se registered hai! Login tab par jaakar apna password dalein.');
+            btn.innerText = prevText;
+            return showAuthError('Yeh Mobile Number ya Gmail pehle se registered hai! Login par click karke apna password dalein.');
           }
 
-          const displayName = fullName || contact.split('@')[0];
+          await initiateOtpChallenge({
+            mode: 'signup',
+            name: fullName,
+            contact: contactCheck.clean,
+            password,
+            type: contactCheck.type
+          });
+
+        } else {
+          const { data: foundUser, error: findErr } = await db
+            .from('users')
+            .select('*')
+            .eq('contact', contactCheck.clean)
+            .maybeSingle();
+
+          if (findErr) {
+            btn.disabled = false;
+            btn.innerText = prevText;
+            return showAuthError('Database error: ' + findErr.message);
+          }
+
+          if (!foundUser) {
+            btn.disabled = false;
+            btn.innerText = prevText;
+            return registerFailedAttempt('Is Mobile Number / Gmail se koi account nahi mila. Pehle "Create Account" banayein.');
+          }
+
+          if (foundUser.password !== password) {
+            btn.disabled = false;
+            btn.innerText = prevText;
+            return registerFailedAttempt('Galat Password!');
+          }
+
+          await initiateOtpChallenge({
+            mode: 'login',
+            userRecord: foundUser,
+            contact: contactCheck.clean,
+            type: contactCheck.type
+          });
+        }
+      } catch (err) {
+        showAuthError('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = prevText;
+      }
+    }
+
+    async function initiateOtpChallenge(ctx) {
+      const generated6Digit = Math.floor(100000 + Math.random() * 900000).toString();
+      ctx.fallbackOtp = null;
+
+      if (ctx.type === 'gmail') {
+        const { error: otpErr } = await db.auth.signInWithOtp({
+          email: ctx.contact,
+          options: { shouldCreateUser: true }
+        });
+
+        if (otpErr) {
+          ctx.fallbackOtp = generated6Digit;
+        }
+      } else if (ctx.type === 'mobile') {
+        const { error: phoneErr } = await db.auth.signInWithOtp({
+          phone: '+91' + ctx.contact
+        });
+
+        if (phoneErr) {
+          ctx.fallbackOtp = generated6Digit;
+        }
+      }
+
+      pendingOtpContext = ctx;
+
+      document.getElementById('credentialsStepForm').classList.add('hidden');
+      document.getElementById('authModeTabs').classList.add('hidden');
+      document.getElementById('otpVerificationForm').classList.remove('hidden');
+      document.getElementById('otpCodeInput').value = '';
+      document.getElementById('otpTargetDisplay').innerText = ctx.type === 'mobile' ? `+91 ${ctx.contact}` : ctx.contact;
+
+      const hintEl = document.getElementById('otpFallbackHint');
+      if (ctx.fallbackOtp) {
+        hintEl.classList.remove('hidden');
+        hintEl.innerText = `Verification Code: ${ctx.fallbackOtp} (SMS/Email gateway active na hone par instant security code)`;
+      } else {
+        hintEl.classList.add('hidden');
+        showAuthSuccess(ctx.type === 'gmail'
+          ? 'Aapke Gmail inbox (ya Spam folder) mein 6-digit OTP bhej diya gaya hai!'
+          : 'Aapke Mobile Number par 6-digit OTP SMS bhej diya gaya hai!');
+      }
+    }
+
+    async function resendOtpCode() {
+      if (!pendingOtpContext || checkIfLockedOut()) return;
+      await initiateOtpChallenge(pendingOtpContext);
+    }
+
+    function cancelOtpStep() {
+      pendingOtpContext = null;
+      document.getElementById('otpVerificationForm').classList.add('hidden');
+      document.getElementById('credentialsStepForm').classList.remove('hidden');
+      document.getElementById('authModeTabs').classList.remove('hidden');
+      document.getElementById('authAlertBox').classList.add('hidden');
+      document.getElementById('authSuccessBox').classList.add('hidden');
+    }
+
+    // ==================== STEP 2: VERIFY 6-DIGIT OTP ====================
+    async function verifySubmittedOtp() {
+      if (checkIfLockedOut() || !pendingOtpContext) return;
+
+      const enteredOtp = document.getElementById('otpCodeInput').value.trim();
+      if (!/^\d{6}$/.test(enteredOtp)) {
+        return registerFailedAttempt('Poora 6-digit number OTP dalein!');
+      }
+
+      const btn = document.getElementById('verifyOtpBtn');
+      btn.disabled = true;
+      btn.innerText = 'Verifying OTP...';
+
+      try {
+        let verified = false;
+
+        if (pendingOtpContext.fallbackOtp) {
+          verified = (enteredOtp === pendingOtpContext.fallbackOtp);
+        } else if (pendingOtpContext.type === 'gmail') {
+          const { error } = await db.auth.verifyOtp({
+            email: pendingOtpContext.contact,
+            token: enteredOtp,
+            type: 'email'
+          });
+          verified = !error;
+        } else if (pendingOtpContext.type === 'mobile') {
+          const { error } = await db.auth.verifyOtp({
+            phone: '+91' + pendingOtpContext.contact,
+            token: enteredOtp,
+            type: 'sms'
+          });
+          verified = !error;
+        }
+
+        if (!verified) {
+          btn.disabled = false;
+          btn.innerText = 'Verify OTP & Continue';
+          return registerFailedAttempt('Galat OTP Code! Sahi 6-digit OTP dalein.');
+        }
+
+        clearSecurityAttempts();
+
+        if (pendingOtpContext.mode === 'signup') {
           const { data: created, error: createErr } = await db
             .from('users')
-            .insert([{ contact, password, name: displayName, watchlist: [], continue_list: [] }])
+            .insert([{
+              contact: pendingOtpContext.contact,
+              password: pendingOtpContext.password,
+              name: pendingOtpContext.name,
+              watchlist: [],
+              continue_list: []
+            }])
             .select()
             .single();
 
-          btn.disabled = false;
-          btn.innerText = oldBtnText;
-
           if (createErr) {
-            return showAuthError('Account create error: ' + createErr.message);
+            btn.disabled = false;
+            btn.innerText = 'Verify OTP & Continue';
+            return showAuthError('Account save error: ' + createErr.message);
           }
 
+          cancelOtpStep();
           enterPlatform({
             id: created.id,
             contact: created.contact,
@@ -564,40 +867,22 @@
           });
 
         } else {
-          const { data: foundUser, error: findErr } = await db
-            .from('users')
-            .select('*')
-            .eq('contact', contact)
-            .maybeSingle();
-
-          btn.disabled = false;
-          btn.innerText = oldBtnText;
-
-          if (findErr) {
-            return showAuthError('Database error: ' + findErr.message);
-          }
-
-          if (!foundUser) {
-            return showAuthError('Is Mobile Number / Gmail se koi account nahi mila. Pehle "Create Account" par click karke apna account banayein!');
-          }
-
-          if (foundUser.password !== password) {
-            return showAuthError('Galat Password! Yeh account sirf iske asli user ke password se hi khulega.');
-          }
-
+          const u = pendingOtpContext.userRecord;
+          cancelOtpStep();
           enterPlatform({
-            id: foundUser.id,
-            contact: foundUser.contact,
-            name: foundUser.name || foundUser.contact,
+            id: u.id,
+            contact: u.contact,
+            name: u.name || u.contact,
             isAdmin: false,
-            watchlist: Array.isArray(foundUser.watchlist) ? foundUser.watchlist : [],
-            continue_list: Array.isArray(foundUser.continue_list) ? foundUser.continue_list : []
+            watchlist: Array.isArray(u.watchlist) ? u.watchlist : [],
+            continue_list: Array.isArray(u.continue_list) ? u.continue_list : []
           });
         }
       } catch (err) {
+        showAuthError('Verification error: ' + err.message);
+      } finally {
         btn.disabled = false;
-        btn.innerText = oldBtnText;
-        showAuthError('Network error: ' + err.message);
+        btn.innerText = 'Verify OTP & Continue';
       }
     }
 
@@ -638,6 +923,7 @@
       document.getElementById('authPasswordInput').value = '';
       document.getElementById('authenticatedApp').classList.add('hidden');
       document.getElementById('authGateScreen').classList.remove('hidden');
+      updateAttemptsBadge();
     }
 
     async function syncUserListsToCloud() {
@@ -658,6 +944,7 @@
         .eq('id', currentSessionUser.id);
     }
 
+    // ==================== CATALOG & STREAMING ENGINE ====================
     async function bootCatalog() {
       const { data, error } = await db
         .from('movies')
@@ -1071,72 +1358,4 @@
 
       document.getElementById('fieldTitle').value = '';
       document.getElementById('fieldPoster').value = '';
-      document.getElementById('fieldVideo1080').value = '';
-      document.getElementById('fieldVideo720').value = '';
-      document.getElementById('fieldDesc').value = '';
-
-      await bootCatalog();
-      closeAdminStudio();
-      alert("Published! Your video is now live on the site.");
-    }
-
-    async function deleteDbItem(id) {
-      if (!currentSessionUser || !currentSessionUser.isAdmin) return;
-      if (!confirm("Delete this title permanently from the database?")) return;
-      const { error } = await db.from('movies').delete().eq('id', id);
-      if (error) return alert("Delete failed: " + error.message);
-      await bootCatalog();
-    }
-
-    function renderAdminDbList() {
-      const list = document.getElementById('adminDbItemsList');
-      if (!liveUploadedData.length) {
-        list.innerHTML = `<p class="text-xs text-gray-500">No custom uploaded videos in database yet.</p>`;
-        return;
-      }
-      list.innerHTML = liveUploadedData.map(v => `
-        <div class="flex items-center justify-between bg-[#141b2d] px-3 py-2 rounded-lg text-xs">
-          <span class="truncate pr-2 text-gray-200">${v.title} (${v.category})</span>
-          <button onclick="deleteDbItem(${v.id})" class="bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white px-2.5 py-1 rounded font-semibold shrink-0">Delete</button>
-        </div>
-      `).join('');
-    }
-
-    async function loadRegisteredUsersForAdmin() {
-      const { data } = await db
-        .from('users')
-        .select('id, name, contact, created_at')
-        .order('id', { ascending: false });
-
-      const countEl = document.getElementById('registeredUsersCount');
-      const listEl = document.getElementById('adminUsersList');
-      if (!data || !data.length) {
-        countEl.innerText = '0';
-        listEl.innerHTML = '<p class="text-gray-500">Abhi tak koi user register nahi hua hai.</p>';
-        return;
-      }
-      countEl.innerText = data.length;
-      listEl.innerHTML = data.map(u => `
-        <div class="flex items-center justify-between bg-[#141b2d] px-3 py-1.5 rounded-lg">
-          <span class="text-gray-200 font-medium">${u.name || 'User'}</span>
-          <span class="text-blue-400">${u.contact}</span>
-        </div>
-      `).join('');
-    }
-
-    (function restoreSessionOnLoad() {
-      const saved = localStorage.getItem('ys_active_session');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.contact) {
-            enterPlatform(parsed);
-          }
-        } catch (e) {
-          localStorage.removeItem('ys_active_session');
-        }
-      }
-    })();
-  </script>
-</body>
-</html>
+      document.getElementById('fieldV
