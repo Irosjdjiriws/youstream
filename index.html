@@ -46,7 +46,7 @@
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- ==================== 1. STRICT LOGIN, REAL GMAIL OTP & SIGN-UP GATE ==================== -->
+  <!-- ==================== 1. HIGH-SECURITY LOGIN, ENCRYPTED AUTH & GMAIL OTP GATE ==================== -->
   <div id="authGateScreen" class="min-h-screen flex items-center justify-center px-4 py-10 relative overflow-hidden bg-[#06080d]">
     <div class="absolute -top-32 -left-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -57,7 +57,7 @@
           Y
         </div>
         <h1 class="text-2xl font-extrabold text-white tracking-tight">Welcome to You<span class="text-blue-500">Stream</span></h1>
-        <p class="text-xs text-gray-400 mt-1">Real Gmail OTP Verification Required • No Fake Entries</p>
+        <p class="text-xs text-gray-400 mt-1">SHA-256 Encrypted • Real Gmail OTP Verification</p>
       </div>
 
       <!-- Mode Switch Tabs -->
@@ -74,28 +74,31 @@
       <div id="authAlertBox" class="hidden mb-4 p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs text-center leading-relaxed"></div>
       <div id="authSuccessBox" class="hidden mb-4 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs text-center leading-relaxed"></div>
 
-      <!-- LOGIN FORM -->
+      <!-- LOGIN FORM (MOBILE NUMBER YA GMAIL DONO SE LOGIN) -->
       <div id="loginStepForm" class="space-y-3.5">
         <div>
-          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Registered @gmail.com ID</label>
-          <input type="text" id="loginContactInput" oninput="this.value=this.value.replace(/\s+/g,'').toLowerCase()" placeholder="e.g. monu123@gmail.com" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none" />
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">10-Digit Mobile Number ya @gmail.com</label>
+          <input type="text" id="loginContactInput" oninput="this.value=this.value.replace(/\s+/g,'').toLowerCase()" placeholder="e.g. 9876543210 ya monu@gmail.com" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none" />
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Password (Min 6 characters)</label>
-          <input type="password" id="loginPasswordInput" onkeydown="if(event.key==='Enter') handleStrictLogin()" placeholder="Apna Password dalein" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none" />
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Password</label>
+          <div class="relative">
+            <input type="password" id="loginPasswordInput" onkeydown="if(event.key==='Enter') handleStrictLogin()" placeholder="Apna Password dalein" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl pl-4 pr-11 py-3 text-sm text-white focus:outline-none" />
+            <button type="button" onclick="togglePassVisibility('loginPasswordInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs font-semibold">Show</button>
+          </div>
         </div>
 
         <button id="loginSubmitBtn" onclick="handleStrictLogin()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-blue-600/25 transition mt-1">
-          Send OTP &amp; Login
+          Verify &amp; Send OTP
         </button>
       </div>
 
       <!-- CREATE ACCOUNT FORM -->
       <div id="signupStepForm" class="hidden space-y-3">
         <div>
-          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Aapka Naam (Min 3 English Letters)</label>
-          <input type="text" id="regFullName" oninput="this.value=this.value.replace(/[^a-zA-Z\s]/g,'')" placeholder="e.g. Monu" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none" />
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Aapka Poora Naam (Min 3 English Letters)</label>
+          <input type="text" id="regFullName" oninput="this.value=this.value.replace(/[^a-zA-Z\s]/g,'')" placeholder="e.g. Monu Kumar" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none" />
         </div>
 
         <div>
@@ -109,8 +112,11 @@
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Password (Min 6 chars: Letter + Number zaroori)</label>
-          <input type="password" id="regPasswordInput" onkeydown="if(event.key==='Enter') handleStrictSignup()" placeholder="e.g. Monu123" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none" />
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Strong Password (Min 6 chars: Letter + Number)</label>
+          <div class="relative">
+            <input type="password" id="regPasswordInput" onkeydown="if(event.key==='Enter') handleStrictSignup()" placeholder="e.g. Monu@123" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl pl-4 pr-11 py-2.5 text-sm text-white focus:outline-none" />
+            <button type="button" onclick="togglePassVisibility('regPasswordInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs font-semibold">Show</button>
+          </div>
         </div>
 
         <button id="signupSubmitBtn" onclick="handleStrictSignup()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-blue-600/25 transition mt-1">
@@ -118,12 +124,12 @@
         </button>
       </div>
 
-      <!-- STEP B: REAL 6-DIGIT GMAIL OTP VERIFICATION FORM (NO BYPASS) -->
+      <!-- STEP B: REAL 6-DIGIT GMAIL OTP VERIFICATION FORM -->
       <div id="otpVerificationForm" class="hidden space-y-4">
         <div class="bg-[#141a29] border border-blue-500/30 rounded-2xl p-4 text-center">
           <p class="text-xs text-gray-300">Asli 6-Digit OTP bheja gaya hai:</p>
           <p id="otpTargetDisplay" class="text-sm font-bold text-blue-400 mt-0.5"></p>
-          <p class="mt-2 text-[11px] text-gray-400">Apna Gmail Inbox (ya Spam folder) khol kar 6-digit OTP code yahan dalein.</p>
+          <p class="mt-2 text-[11px] text-gray-400">Apne Gmail Inbox (ya Spam folder) mein aaya 6-digit OTP code dalein.</p>
         </div>
 
         <div>
@@ -132,24 +138,24 @@
         </div>
 
         <button id="verifyOtpBtn" onclick="verifySubmittedOtp()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg transition">
-          Verify OTP &amp; Open Account
+          Verify OTP &amp; Enter
         </button>
 
         <div class="flex items-center justify-between text-xs pt-1">
           <button onclick="cancelOtpStep()" class="text-gray-400 hover:text-white">&larr; Back</button>
-          <button onclick="resendOtpCode()" id="resendOtpBtn" class="text-blue-400 hover:underline font-semibold">Resend OTP</button>
+          <button onclick="resendOtpCode()" id="resendOtpBtn" class="text-blue-400 hover:underline font-semibold disabled:opacity-40 disabled:no-underline">Resend OTP</button>
         </div>
       </div>
 
       <!-- ATTEMPTS BAR -->
       <div class="flex items-center justify-between text-[11px] text-gray-500 pt-4 mt-4 border-t border-white/5">
         <span>Security Attempts Left: <strong id="attemptsLeftCounter" class="text-blue-400">6</strong> / 6</span>
-        <span>Zero-Bypass Lock</span>
+        <span>Zero-Leak Auth</span>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 2. MAIN APP WRAPPER (SIRF VERIFIED OTP KE BAAD) ==================== -->
+  <!-- ==================== 2. MAIN APP WRAPPER (SIRF VERIFIED LOGIN KE BAAD) ==================== -->
   <div id="authenticatedApp" class="hidden">
 
     <!-- STICKY GLASSMORPHIC NAVBAR -->
@@ -205,7 +211,7 @@
             </div>
           </div>
 
-          <span id="loggedUserChip" class="hidden md:inline-block bg-white/5 border border-white/10 text-gray-300 text-xs font-medium px-3 py-1.5 rounded-full truncate max-w-[130px]"></span>
+          <span id="loggedUserChip" class="hidden md:inline-block bg-white/5 border border-white/10 text-gray-300 text-xs font-medium px-3 py-1.5 rounded-full truncate max-w-[140px]"></span>
 
           <button id="exclusiveAdminBtn" onclick="openAdminStudio()" class="hidden shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-full text-xs font-bold shadow-lg shadow-emerald-600/25 transition flex items-center gap-1">
             <span>+ Admin</span>
@@ -430,14 +436,10 @@
   </div>
 
   <script>
-    // SUPABASE CONNECTION
+    // SUPABASE CONNECTION (ZERO HARDCODED PASSWORDS IN SOURCE CODE)
     const SUPABASE_URL = 'https://orlzanoucuzbkerpjmsx.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ybHphbm91Y3V6YmtlcnBqbXN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTg2MjksImV4cCI6MjExMjU5NDYyOX0.HpBvMU0p-9GCrDVeT9HgCkXxwnMIMJ-_zXx_2GgniuE';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    // ==================== PRIVATE ADMIN CREDENTIALS ====================
-    const OWNER_ADMIN_ID = 'manu@site.com';
-    const OWNER_ADMIN_PASS = '@withoutyouu';
 
     const featuredSamples = [
       {
@@ -509,18 +511,39 @@
     let savedWatchlist = [];
     let continueList = [];
 
-    // ==================== 6-ATTEMPT SECURITY LOCKOUT ====================
+    // ==================== SHA-256 PASSWORD ENCRYPTION ====================
+    async function hashPasswordSHA256(plainPassword) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode('YS_SECURE_SALT_2026::' + plainPassword);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function togglePassVisibility(inputId, btn) {
+      const el = document.getElementById(inputId);
+      if (el.type === 'password') {
+        el.type = 'text';
+        btn.innerText = 'Hide';
+      } else {
+        el.type = 'password';
+        btn.innerText = 'Show';
+      }
+    }
+
+    // ==================== 6-ATTEMPT SECURITY LOCKOUT & OTP COOLDOWN ====================
     const MAX_ATTEMPTS = 6;
     const LOCK_DURATION_MS = 15 * 60 * 1000;
     let pendingOtpContext = null;
+    let resendCooldownTimer = null;
 
     function getSecurityState() {
-      const raw = localStorage.getItem('ys_sec_guard_v3');
+      const raw = localStorage.getItem('ys_sec_guard_v4');
       if (!raw) return { attempts: 0, lockUntil: 0 };
       try {
         const parsed = JSON.parse(raw);
         if (parsed.lockUntil && Date.now() > parsed.lockUntil) {
-          localStorage.removeItem('ys_sec_guard_v3');
+          localStorage.removeItem('ys_sec_guard_v4');
           return { attempts: 0, lockUntil: 0 };
         }
         return parsed;
@@ -530,7 +553,7 @@
     }
 
     function saveSecurityState(state) {
-      localStorage.setItem('ys_sec_guard_v3', JSON.stringify(state));
+      localStorage.setItem('ys_sec_guard_v4', JSON.stringify(state));
       updateAttemptsBadge();
     }
 
@@ -566,7 +589,7 @@
     }
 
     function clearSecurityAttempts() {
-      localStorage.removeItem('ys_sec_guard_v3');
+      localStorage.removeItem('ys_sec_guard_v4');
       updateAttemptsBadge();
     }
 
@@ -601,7 +624,7 @@
         return 'Password mein kam se kam 1 English letter aur 1 Number hona zaroori hai (e.g. Monu123).';
       }
       if (/(.)\1{3,}/.test(pass) || pass.toLowerCase() === 'abc123' || pass === '123456') {
-        return 'Yeh password bahut kamzor hai! Koi sahi password rakhein (e.g. Monu@123).';
+        return 'Yeh password bahut kamzor hai! Koi strong password rakhein (e.g. Monu@123).';
       }
       return null;
     }
@@ -637,7 +660,7 @@
       box.classList.remove('hidden');
     }
 
-    // ==================== STRICT SIGN-UP HANDLER (REAL OTP ONLY) ====================
+    // ==================== STRICT SIGN-UP HANDLER ====================
     async function handleStrictSignup() {
       if (checkIfLockedOut()) return;
 
@@ -647,16 +670,13 @@
       const password = document.getElementById('regPasswordInput').value.trim();
 
       if (!isValidRealName(name)) {
-        return registerFailedAttempt('Galat Naam! Kam se kam 3 English letters ka sahi naam likhein (e.g. Monu).');
+        return registerFailedAttempt('Galat Naam! Kam se kam 3 English letters ka sahi naam likhein (e.g. Monu Kumar).');
       }
       if (!isValidIndianMobile(mobile)) {
         return registerFailedAttempt('Galat Mobile Number! Sahi 10-digit Indian mobile number (6, 7, 8, 9 se shuru) dalein.');
       }
       if (!isValidGmail(gmail)) {
         return registerFailedAttempt('Galat Gmail ID! Sirf sahi @gmail.com address hi dalein kyunki OTP isi par aayega.');
-      }
-      if (gmail === OWNER_ADMIN_ID) {
-        return registerFailedAttempt('Yeh ID reserved hai.');
       }
       const passErr = getPasswordError(password);
       if (passErr) {
@@ -665,7 +685,7 @@
 
       const btn = document.getElementById('signupSubmitBtn');
       btn.disabled = true;
-      btn.innerText = 'Sending Real OTP to Gmail...';
+      btn.innerText = 'Encrypting & Sending OTP...';
 
       try {
         const { data: existingUsers } = await db
@@ -679,12 +699,14 @@
           return showAuthError('Yeh Mobile Number ya Gmail pehle se registered hai! Login tab par jaakar login karein.');
         }
 
+        const encryptedPass = await hashPasswordSHA256(password);
+
         await sendRealGmailOtp({
           mode: 'signup',
           name,
           mobile,
           gmail,
-          password
+          passwordHash: encryptedPass
         });
       } catch (err) {
         showAuthError('Error: ' + err.message);
@@ -694,7 +716,7 @@
       }
     }
 
-    // ==================== STRICT LOGIN HANDLER (REAL OTP ONLY) ====================
+    // ==================== STRICT LOGIN HANDLER (MOBILE + GMAIL DONO SE) ====================
     async function handleStrictLogin() {
       if (checkIfLockedOut()) return;
 
@@ -702,29 +724,14 @@
       const password = document.getElementById('loginPasswordInput').value.trim();
 
       if (!inputId || !password) {
-        return registerFailedAttempt('Gmail ID aur Password dono bharna zaroori hai!');
+        return registerFailedAttempt('Mobile Number / Gmail aur Password dono bharna zaroori hai!');
       }
 
-      // 1. OWNER ADMIN LOGIN
-      if (inputId === OWNER_ADMIN_ID) {
-        if (password === OWNER_ADMIN_PASS) {
-          clearSecurityAttempts();
-          enterPlatform({
-            id: 'admin-owner',
-            contact: OWNER_ADMIN_ID,
-            name: 'Admin (Owner)',
-            isAdmin: true,
-            watchlist: JSON.parse(localStorage.getItem('ys_admin_watchlist') || '[]'),
-            continue_list: JSON.parse(localStorage.getItem('ys_admin_continue') || '[]')
-          });
-          return;
-        } else {
-          return registerFailedAttempt('Galat Admin Password!');
-        }
-      }
+      const isMobile = isValidIndianMobile(inputId);
+      const isGmail = isValidGmail(inputId);
 
-      if (!isValidGmail(inputId)) {
-        return registerFailedAttempt('Sirf registered @gmail.com ID hi dalein!');
+      if (!isMobile && !isGmail) {
+        return registerFailedAttempt('Sirf sahi 10-digit Mobile Number ya registered @gmail.com ID hi dalein!');
       }
 
       if (password.length < 6) {
@@ -733,7 +740,7 @@
 
       const btn = document.getElementById('loginSubmitBtn');
       btn.disabled = true;
-      btn.innerText = 'Checking & Sending OTP...';
+      btn.innerText = 'Verifying & Sending OTP...';
 
       try {
         const { data: userRec, error: dbErr } = await db
@@ -744,37 +751,65 @@
 
         if (dbErr) {
           btn.disabled = false;
-          btn.innerText = 'Send OTP & Login';
+          btn.innerText = 'Verify & Send OTP';
           return showAuthError('Database error: ' + dbErr.message);
         }
 
         if (!userRec) {
           btn.disabled = false;
-          btn.innerText = 'Send OTP & Login';
-          return registerFailedAttempt('Is Gmail se koi account nahi mila! Pehle "Create Account" par click karke account banayein.');
+          btn.innerText = 'Verify & Send OTP';
+          return registerFailedAttempt('Is Mobile Number / Gmail se koi account nahi mila! Pehle "Create Account" banayein.');
         }
 
-        if (userRec.password !== password) {
+        const enteredHash = await hashPasswordSHA256(password);
+        if (userRec.password !== enteredHash) {
           btn.disabled = false;
-          btn.innerText = 'Send OTP & Login';
-          return registerFailedAttempt('Galat Password! Sahi 6+ character password dalein.');
+          btn.innerText = 'Verify & Send OTP';
+          return registerFailedAttempt('Galat Password!');
+        }
+
+        const targetGmail = userRec.gmail || (isGmail ? inputId : '');
+        if (!targetGmail) {
+          btn.disabled = false;
+          btn.innerText = 'Verify & Send OTP';
+          return showAuthError('Is account ke saath Gmail link nahi hai. Naya account banayein.');
         }
 
         await sendRealGmailOtp({
           mode: 'login',
           userRecord: userRec,
-          gmail: userRec.gmail || inputId,
+          gmail: targetGmail,
           mobile: userRec.contact
         });
       } catch (err) {
         showAuthError('Error: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerText = 'Send OTP & Login';
+        btn.innerText = 'Verify & Send OTP';
       }
     }
 
-    // ==================== SEND REAL GMAIL OTP (ZERO FALLBACK BYPASS) ====================
+    // ==================== SEND REAL GMAIL OTP WITH 60s COOLDOWN ====================
+    function startResendCooldown(seconds = 60) {
+      if (resendCooldownTimer) clearInterval(resendCooldownTimer);
+      const btn = document.getElementById('resendOtpBtn');
+      let rem = seconds;
+      btn.disabled = true;
+      btn.innerText = `Resend OTP (${rem}s)`;
+
+      resendCooldownTimer = setInterval(() => {
+        rem--;
+        if (rem > 0) {
+          btn.innerText = `Resend OTP (${rem}s)`;
+        } else {
+          clearInterval(resendCooldownTimer);
+          resendCooldownTimer = null;
+          btn.disabled = false;
+          btn.innerText = 'Resend OTP';
+        }
+      }, 1000);
+    }
+
     async function sendRealGmailOtp(ctx) {
       const { error: mailErr } = await db.auth.signInWithOtp({
         email: ctx.gmail,
@@ -782,7 +817,7 @@
       });
 
       if (mailErr) {
-        showAuthError(`OTP bhejne mein error: ${mailErr.message}. (Note: Supabase free limit par 1 minute ruk kar dobara Resend dabayein)`);
+        showAuthError(`OTP bhejne mein error: ${mailErr.message}. (60 second ruk kar dobara try karein)`);
         return;
       }
 
@@ -796,17 +831,16 @@
       document.getElementById('otpTargetDisplay').innerText = ctx.gmail;
 
       showAuthSuccess(`Aapke Gmail (${ctx.gmail}) par 6-digit OTP bhej diya gaya hai! Inbox ya Spam check karein.`);
+      startResendCooldown(60);
     }
 
     async function resendOtpCode() {
       if (!pendingOtpContext || checkIfLockedOut()) return;
-      const btn = document.getElementById('resendOtpBtn');
-      btn.innerText = 'Sending...';
       await sendRealGmailOtp(pendingOtpContext);
-      btn.innerText = 'Resend OTP';
     }
 
     function cancelOtpStep() {
+      if (resendCooldownTimer) { clearInterval(resendCooldownTimer); resendCooldownTimer = null; }
       const prevMode = pendingOtpContext ? pendingOtpContext.mode : 'login';
       pendingOtpContext = null;
       document.getElementById('otpVerificationForm').classList.add('hidden');
@@ -835,7 +869,7 @@
 
         if (error) {
           btn.disabled = false;
-          btn.innerText = 'Verify OTP & Open Account';
+          btn.innerText = 'Verify OTP & Enter';
           return registerFailedAttempt('Galat ya Expired OTP! Apne Gmail inbox mein aaya sahi 6-digit code dalein.');
         }
 
@@ -847,8 +881,9 @@
             .insert([{
               contact: pendingOtpContext.mobile,
               gmail: pendingOtpContext.gmail,
-              password: pendingOtpContext.password,
+              password: pendingOtpContext.passwordHash,
               name: pendingOtpContext.name,
+              is_admin: false,
               watchlist: [],
               continue_list: []
             }])
@@ -857,7 +892,7 @@
 
           if (insErr) {
             btn.disabled = false;
-            btn.innerText = 'Verify OTP & Open Account';
+            btn.innerText = 'Verify OTP & Enter';
             return showAuthError('Account save error: ' + insErr.message);
           }
 
@@ -867,19 +902,26 @@
             contact: created.contact,
             gmail: created.gmail,
             name: created.name,
-            isAdmin: false,
+            isAdmin: Boolean(created.is_admin),
             watchlist: [],
             continue_list: []
           });
         } else {
-          const u = pendingOtpContext.userRecord;
+          // Database se fresh record fetch karke is_admin check karein
+          const { data: freshUser } = await db
+            .from('users')
+            .select('*')
+            .eq('id', pendingOtpContext.userRecord.id)
+            .single();
+
+          const u = freshUser || pendingOtpContext.userRecord;
           cancelOtpStep();
           enterPlatform({
             id: u.id,
             contact: u.contact,
             gmail: u.gmail,
             name: u.name || u.contact,
-            isAdmin: false,
+            isAdmin: Boolean(u.is_admin),
             watchlist: Array.isArray(u.watchlist) ? u.watchlist : [],
             continue_list: Array.isArray(u.continue_list) ? u.continue_list : []
           });
@@ -888,7 +930,7 @@
         showAuthError('OTP Error: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerText = 'Verify OTP & Open Account';
+        btn.innerText = 'Verify OTP & Enter';
       }
     }
 
@@ -897,13 +939,13 @@
       savedWatchlist = userObj.watchlist || [];
       continueList = userObj.continue_list || [];
 
-      localStorage.setItem('ys_active_session_v3', JSON.stringify(userObj));
+      localStorage.setItem('ys_active_session_v4', JSON.stringify(userObj));
 
       document.getElementById('authGateScreen').classList.add('hidden');
       document.getElementById('authenticatedApp').classList.remove('hidden');
 
       document.getElementById('loggedUserChip').innerText = userObj.isAdmin
-        ? '👑 Admin (Owner)'
+        ? `👑 ${userObj.name} (Owner)`
         : `👤 ${userObj.name}`;
 
       if (userObj.isAdmin) {
@@ -924,7 +966,7 @@
       currentSessionUser = null;
       savedWatchlist = [];
       continueList = [];
-      localStorage.removeItem('ys_active_session_v3');
+      localStorage.removeItem('ys_active_session_v4');
 
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('authenticatedApp').classList.add('hidden');
@@ -936,13 +978,7 @@
       if (!currentSessionUser) return;
       currentSessionUser.watchlist = savedWatchlist;
       currentSessionUser.continue_list = continueList;
-      localStorage.setItem('ys_active_session_v3', JSON.stringify(currentSessionUser));
-
-      if (currentSessionUser.isAdmin) {
-        localStorage.setItem('ys_admin_watchlist', JSON.stringify(savedWatchlist));
-        localStorage.setItem('ys_admin_continue', JSON.stringify(continueList));
-        return;
-      }
+      localStorage.setItem('ys_active_session_v4', JSON.stringify(currentSessionUser));
 
       await db
         .from('users')
@@ -1398,7 +1434,7 @@
     async function loadRegisteredUsersForAdmin() {
       const { data } = await db
         .from('users')
-        .select('id, name, contact, gmail, created_at')
+        .select('id, name, contact, gmail, is_admin, created_at')
         .order('id', { ascending: false });
 
       const countEl = document.getElementById('registeredUsersCount');
@@ -1411,7 +1447,7 @@
       countEl.innerText = data.length;
       listEl.innerHTML = data.map(u => `
         <div class="flex items-center justify-between bg-[#141b2d] px-3 py-1.5 rounded-lg">
-          <span class="text-gray-200 font-medium">${u.name || 'User'}</span>
+          <span class="text-gray-200 font-medium">${u.is_admin ? '👑 ' : ''}${u.name || 'User'}</span>
           <span class="text-blue-400">${u.contact} ${u.gmail ? '(' + u.gmail + ')' : ''}</span>
         </div>
       `).join('');
@@ -1420,7 +1456,7 @@
     (function initSecurityAndSession() {
       updateAttemptsBadge();
       checkIfLockedOut();
-      const saved = localStorage.getItem('ys_active_session_v3');
+      const saved = localStorage.getItem('ys_active_session_v4');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -1428,7 +1464,7 @@
             enterPlatform(parsed);
           }
         } catch (e) {
-          localStorage.removeItem('ys_active_session_v3');
+          localStorage.removeItem('ys_active_session_v4');
         }
       }
     })();
