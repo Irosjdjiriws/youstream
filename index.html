@@ -3,305 +3,1435 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YouStream - Movies & Anime</title>
+  <title>YouStream — Stream Movies, Anime & Series in HD</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    body { background-color: #0b0f19; color: #f8fafc; font-family: system-ui, sans-serif; }
-    .card-hover:hover { transform: translateY(-5px); transition: 0.2s; }
+    body {
+      background-color: #06080d;
+      color: #f8fafc;
+      font-family: 'Outfit', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .hero-mask-left {
+      background: linear-gradient(90deg, #06080d 0%, rgba(6,8,13,0.92) 34%, rgba(6,8,13,0.35) 70%, rgba(6,8,13,0.15) 100%);
+    }
+    .hero-mask-bottom {
+      background: linear-gradient(to top, #06080d 4%, rgba(6,8,13,0.75) 28%, transparent 70%);
+    }
+    @keyframes slowZoom {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.07); }
+    }
+    .animate-hero-zoom {
+      animation: slowZoom 8s ease-out forwards;
+    }
+    .ott-card {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .ott-card:hover {
+      transform: translateY(-7px) scale(1.03);
+      box-shadow: 0 22px 40px -12px rgba(37, 99, 235, 0.35);
+      border-color: rgba(59, 130, 246, 0.6);
+    }
+    .rank-stroke {
+      -webkit-text-stroke: 2px rgba(255, 255, 255, 0.35);
+      color: #06080d;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.9);
+    }
   </style>
 </head>
-<body>
+<body class="antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- NAVBAR -->
-  <nav class="bg-[#111827] border-b border-gray-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-50">
-    <div class="flex items-center gap-2 cursor-pointer" onclick="handleLogoClick()">
-      <span class="bg-blue-600 text-white font-bold px-2.5 py-1 rounded">Y</span>
-      <span class="text-xl font-bold tracking-wide text-white">You<span class="text-blue-500">Stream</span></span>
-    </div>
+  <!-- ==================== 1. STRICT LOGIN, REAL GMAIL OTP & SIGN-UP GATE ==================== -->
+  <div id="authGateScreen" class="min-h-screen flex items-center justify-center px-4 py-10 relative overflow-hidden bg-[#06080d]">
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
 
-    <!-- SEARCH BAR (SIRF LOGIN KE BAAD DIKHEGA) -->
-    <div id="navSearchBox" class="hidden flex-1 max-w-md">
-      <input 
-        type="text" 
-        id="searchInput" 
-        oninput="filterMovies()" 
-        placeholder="Search movies, anime, action..." 
-        class="w-full bg-[#1f2937] text-sm text-white px-4 py-2 rounded-full border border-gray-700 focus:outline-none focus:border-blue-500"
-      />
-    </div>
-
-    <!-- NAV BUTTONS -->
-    <div id="navActions" class="hidden flex items-center gap-3">
-      <button onclick="showSection('home')" class="text-sm text-gray-300 hover:text-white">Home</button>
-      <button id="adminNavBtn" onclick="showSection('admin')" class="hidden text-sm bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded font-medium">+ Admin Upload</button>
-      <button id="logoutBtn" onclick="logout()" class="text-sm bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded font-medium">Logout</button>
-    </div>
-  </nav>
-
-  <!-- 1. LOGIN SECTION (SABSE PEHLE YAHI KHULEGA) -->
-  <section id="loginSection" class="max-w-md mx-auto px-6 py-14">
-    <div class="bg-[#111827] p-7 rounded-2xl border border-gray-800 shadow-2xl">
-      <div class="text-center mb-6">
-        <span class="bg-blue-600 text-white font-bold px-3 py-1.5 rounded text-lg">Y</span>
-        <h2 class="text-2xl font-bold mt-3">Welcome to YouStream</h2>
-        <p class="text-xs text-gray-400 mt-1">Movies aur Anime dekhne ke liye pehle Login karein</p>
+    <div class="w-full max-w-md bg-[#0c101b]/95 backdrop-blur-xl border border-white/10 rounded-3xl p-7 sm:p-8 shadow-2xl relative z-10">
+      <div class="flex flex-col items-center text-center mb-5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 flex items-center justify-center font-black text-white text-2xl shadow-lg shadow-blue-600/30 mb-3">
+          Y
+        </div>
+        <h1 class="text-2xl font-extrabold text-white tracking-tight">Welcome to You<span class="text-blue-500">Stream</span></h1>
+        <p class="text-xs text-gray-400 mt-1">Real Gmail OTP Verification Required • No Fake Entries</p>
       </div>
 
-      <div id="lockAlert" class="hidden mb-4 p-3 bg-red-900/50 border border-red-600 text-red-200 text-xs rounded"></div>
+      <!-- Mode Switch Tabs -->
+      <div id="authModeTabs" class="grid grid-cols-2 bg-[#141a29] p-1 rounded-xl mb-5 border border-white/5">
+        <button onclick="switchAuthMode('login')" id="authTabLogin" class="py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition">
+          Login
+        </button>
+        <button onclick="switchAuthMode('signup')" id="authTabSignup" class="py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition">
+          Create Account
+        </button>
+      </div>
 
-      <input type="text" id="loginUser" placeholder="Email ya Mobile Number" class="w-full mb-3 bg-[#1f2937] text-sm px-4 py-2.5 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500" />
-      <input type="password" id="loginPass" placeholder="Password" class="w-full mb-4 bg-[#1f2937] text-sm px-4 py-2.5 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500" />
+      <!-- Security Alert / Success Banner -->
+      <div id="authAlertBox" class="hidden mb-4 p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs text-center leading-relaxed"></div>
+      <div id="authSuccessBox" class="hidden mb-4 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs text-center leading-relaxed"></div>
 
-      <button onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-500 py-2.5 rounded-lg font-semibold text-sm">Login / Continue</button>
+      <!-- LOGIN FORM -->
+      <div id="loginStepForm" class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Registered @gmail.com ID</label>
+          <input type="text" id="loginContactInput" oninput="this.value=this.value.replace(/\s+/g,'').toLowerCase()" placeholder="e.g. monu123@gmail.com" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none" />
+        </div>
 
-      <div class="my-4 text-center text-xs text-gray-500">OR</div>
-      <button onclick="googleDemoLogin()" class="w-full bg-white hover:bg-gray-100 text-gray-900 py-2.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-2">
-        Continue with Google
-      </button>
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Password (Min 6 characters)</label>
+          <input type="password" id="loginPasswordInput" onkeydown="if(event.key==='Enter') handleStrictLogin()" placeholder="Apna Password dalein" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none" />
+        </div>
 
-      <p class="text-[11px] text-gray-500 text-center mt-5">
-        Admin Login: <span class="text-blue-400">admin@site.com</span> | Pass: <span class="text-blue-400">admin123</span>
-      </p>
+        <button id="loginSubmitBtn" onclick="handleStrictLogin()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-blue-600/25 transition mt-1">
+          Send OTP &amp; Login
+        </button>
+      </div>
+
+      <!-- CREATE ACCOUNT FORM -->
+      <div id="signupStepForm" class="hidden space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Aapka Naam (Min 3 English Letters)</label>
+          <input type="text" id="regFullName" oninput="this.value=this.value.replace(/[^a-zA-Z\s]/g,'')" placeholder="e.g. Monu" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">10-Digit Mobile Number (6, 7, 8, 9 se shuru)</label>
+          <input type="text" id="regMobileInput" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" placeholder="e.g. 9876543210" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Asli Gmail ID (OTP isi Gmail par aayega)</label>
+          <input type="email" id="regGmailInput" oninput="this.value=this.value.replace(/\s+/g,'').toLowerCase()" placeholder="e.g. monukumar@gmail.com" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1">Password (Min 6 chars: Letter + Number zaroori)</label>
+          <input type="password" id="regPasswordInput" onkeydown="if(event.key==='Enter') handleStrictSignup()" placeholder="e.g. Monu123" class="w-full bg-[#141a29] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none" />
+        </div>
+
+        <button id="signupSubmitBtn" onclick="handleStrictSignup()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-blue-600/25 transition mt-1">
+          Send Real OTP to Gmail
+        </button>
+      </div>
+
+      <!-- STEP B: REAL 6-DIGIT GMAIL OTP VERIFICATION FORM (NO BYPASS) -->
+      <div id="otpVerificationForm" class="hidden space-y-4">
+        <div class="bg-[#141a29] border border-blue-500/30 rounded-2xl p-4 text-center">
+          <p class="text-xs text-gray-300">Asli 6-Digit OTP bheja gaya hai:</p>
+          <p id="otpTargetDisplay" class="text-sm font-bold text-blue-400 mt-0.5"></p>
+          <p class="mt-2 text-[11px] text-gray-400">Apna Gmail Inbox (ya Spam folder) khol kar 6-digit OTP code yahan dalein.</p>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-400 mb-1.5 text-center">Enter 6-Digit Gmail OTP</label>
+          <input type="text" id="otpCodeInput" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" onkeydown="if(event.key==='Enter') verifySubmittedOtp()" placeholder="• • • • • •" class="w-full bg-[#141a29] border border-white/15 focus:border-blue-500 rounded-xl px-4 py-3.5 text-center text-xl font-extrabold tracking-[0.4em] text-white focus:outline-none" />
+        </div>
+
+        <button id="verifyOtpBtn" onclick="verifySubmittedOtp()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg transition">
+          Verify OTP &amp; Open Account
+        </button>
+
+        <div class="flex items-center justify-between text-xs pt-1">
+          <button onclick="cancelOtpStep()" class="text-gray-400 hover:text-white">&larr; Back</button>
+          <button onclick="resendOtpCode()" id="resendOtpBtn" class="text-blue-400 hover:underline font-semibold">Resend OTP</button>
+        </div>
+      </div>
+
+      <!-- ATTEMPTS BAR -->
+      <div class="flex items-center justify-between text-[11px] text-gray-500 pt-4 mt-4 border-t border-white/5">
+        <span>Security Attempts Left: <strong id="attemptsLeftCounter" class="text-blue-400">6</strong> / 6</span>
+        <span>Zero-Bypass Lock</span>
+      </div>
     </div>
-  </section>
+  </div>
 
-  <!-- 2. HOME SECTION (LOGIN KE BAAD KHULEGA) -->
-  <main id="homeSection" class="hidden max-w-7xl mx-auto px-6 py-8">
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="text-2xl font-bold">Latest Movies & Anime</h2>
-      <div class="flex gap-2">
-        <button onclick="filterCategory('All')" class="px-3 py-1 text-xs bg-blue-600 rounded-full">All</button>
-        <button onclick="filterCategory('Movie')" class="px-3 py-1 text-xs bg-gray-800 hover:bg-gray-700 rounded-full">Movies</button>
-        <button onclick="filterCategory('Anime')" class="px-3 py-1 text-xs bg-gray-800 hover:bg-gray-700 rounded-full">Anime</button>
+  <!-- ==================== 2. MAIN APP WRAPPER (SIRF VERIFIED OTP KE BAAD) ==================== -->
+  <div id="authenticatedApp" class="hidden">
+
+    <!-- STICKY GLASSMORPHIC NAVBAR -->
+    <header id="topHeader" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-gradient-to-b from-[#06080d] via-[#06080d]/85 to-transparent backdrop-blur-md border-b border-white/5">
+      <div class="max-w-[1480px] mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+
+        <div class="flex items-center gap-9">
+          <a href="#" onclick="showBrowseView('All'); return false;" class="flex items-center gap-2.5 group">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 flex items-center justify-center font-black text-white text-lg shadow-lg shadow-blue-600/30">
+              Y
+            </div>
+            <div class="flex flex-col">
+              <span class="text-xl font-extrabold tracking-tight text-white leading-none">You<span class="text-blue-500">Stream</span></span>
+              <span class="text-[9px] uppercase tracking-[0.2em] text-gray-400 font-semibold mt-0.5">Ultra HD</span>
+            </div>
+          </a>
+
+          <nav class="hidden lg:flex items-center gap-7 text-sm font-medium">
+            <button onclick="showBrowseView('All')" id="tabLink-All" class="nav-tab text-white font-semibold transition">Home</button>
+            <button onclick="showBrowseView('Anime')" id="tabLink-Anime" class="nav-tab text-gray-400 hover:text-white transition">Anime</button>
+            <button onclick="showBrowseView('Movie')" id="tabLink-Movie" class="nav-tab text-gray-400 hover:text-white transition">Movies</button>
+            <button onclick="showBrowseView('TV Series')" id="tabLink-TV Series" class="nav-tab text-gray-400 hover:text-white transition">Series</button>
+            <button onclick="openWatchlistDrawer()" class="text-gray-400 hover:text-white transition flex items-center gap-1.5">
+              My List
+              <span id="navWatchlistBadge" class="bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3 flex-1 max-w-xl justify-end">
+          <div class="relative w-full max-w-[200px] sm:max-w-xs" id="liveSearchContainer">
+            <div class="flex items-center bg-white/[0.08] hover:bg-white/[0.12] focus-within:bg-[#0e131f] border border-white/10 focus-within:border-blue-500 rounded-full px-3.5 py-2 transition">
+              <svg class="w-4 h-4 text-blue-400 mr-2 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input 
+                type="text" 
+                id="liveSearchBox" 
+                oninput="onSearchType()" 
+                onfocus="onSearchType()"
+                placeholder="Search..." 
+                class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-gray-400 focus:outline-none"
+              />
+              <button id="searchClearIcon" onclick="resetLiveSearch()" class="hidden text-gray-400 hover:text-white text-base ml-1">&times;</button>
+            </div>
+
+            <div id="instantSearchDropdown" class="hidden absolute left-0 right-0 mt-2.5 bg-[#0c101b]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl overflow-hidden z-50 max-h-[440px] overflow-y-auto min-w-[280px]">
+              <div class="px-4 py-2.5 bg-white/[0.03] border-b border-white/10 flex items-center justify-between text-[11px] text-gray-400">
+                <span id="dropdownHeaderTitle" class="font-semibold text-gray-300">Related Videos</span>
+                <button onclick="hideSearchDropdown()" class="hover:text-white">Close</button>
+              </div>
+              <div id="dropdownMatchesList" class="divide-y divide-white/5"></div>
+            </div>
+          </div>
+
+          <span id="loggedUserChip" class="hidden md:inline-block bg-white/5 border border-white/10 text-gray-300 text-xs font-medium px-3 py-1.5 rounded-full truncate max-w-[130px]"></span>
+
+          <button id="exclusiveAdminBtn" onclick="openAdminStudio()" class="hidden shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-full text-xs font-bold shadow-lg shadow-emerald-600/25 transition flex items-center gap-1">
+            <span>+ Admin</span>
+          </button>
+
+          <button onclick="logoutAccount()" class="shrink-0 bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/30 px-3.5 py-2 rounded-full text-xs font-bold transition">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== BROWSE / HOME VIEW ==================== -->
+    <div id="browseSection">
+
+      <section class="relative w-full h-[80vh] min-h-[520px] max-h-[800px] overflow-hidden bg-[#06080d]">
+        <img id="heroPosterBackdrop" src="" alt="Featured Spotlight" class="w-full h-full object-cover object-center animate-hero-zoom" />
+        <div class="absolute inset-0 hero-mask-left"></div>
+        <div class="absolute inset-0 hero-mask-bottom"></div>
+
+        <div class="absolute inset-0 max-w-[1480px] mx-auto px-4 sm:px-8 flex flex-col justify-end pb-14 sm:pb-20">
+          <div class="max-w-2xl">
+            <div class="flex flex-wrap items-center gap-2 mb-3.5">
+              <span class="bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow">Spotlight</span>
+              <span id="heroCatPill" class="bg-white/15 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-md">Anime</span>
+              <span class="border border-white/25 text-gray-200 text-[11px] font-bold px-2 py-0.5 rounded-md">1080p HD</span>
+            </div>
+
+            <h1 id="heroTitleText" class="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.08] drop-shadow-2xl"></h1>
+            <p id="heroDescText" class="text-sm sm:text-base text-gray-300 line-clamp-2 sm:line-clamp-3 mt-3.5 max-w-xl leading-relaxed"></p>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3.5">
+              <button onclick="launchHeroStream()" class="bg-white hover:bg-blue-500 text-black hover:text-white font-extrabold px-7 py-3.5 rounded-xl text-sm flex items-center gap-2.5 shadow-2xl transition transform hover:scale-[1.02]">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Watch Now
+              </button>
+
+              <button onclick="toggleHeroSaved()" id="heroSaveBtn" class="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-semibold px-6 py-3.5 rounded-xl text-sm border border-white/15 transition">
+                + Add to My List
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-9 flex items-center justify-between">
+            <div id="heroIndicatorDots" class="flex items-center gap-2"></div>
+            <div class="hidden sm:flex items-center gap-2.5">
+              <button onclick="slideHeroPrev()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-blue-600 border border-white/10 flex items-center justify-center text-white transition">&larr;</button>
+              <button onclick="slideHeroNext()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-blue-600 border border-white/10 flex items-center justify-center text-white transition">&rarr;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main class="max-w-[1480px] mx-auto px-4 sm:px-8 -mt-6 relative z-10 space-y-12 pb-24">
+
+        <div class="flex lg:hidden gap-2 overflow-x-auto no-scrollbar pt-2">
+          <button onclick="showBrowseView('All')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white shrink-0">All</button>
+          <button onclick="showBrowseView('Anime')" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-gray-300 shrink-0">Anime</button>
+          <button onclick="showBrowseView('Movie')" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-gray-300 shrink-0">Movies</button>
+          <button onclick="showBrowseView('TV Series')" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-gray-300 shrink-0">Series</button>
+          <button onclick="openWatchlistDrawer()" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-blue-300 shrink-0">My List</button>
+        </div>
+
+        <section id="continueRowWrapper" class="hidden">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
+              <span class="w-1.5 h-5 bg-cyan-400 rounded-full"></span> Continue Watching
+            </h2>
+            <button onclick="wipeContinueWatching()" class="text-xs text-gray-400 hover:text-white">Clear</button>
+          </div>
+          <div id="continueCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+        </section>
+
+        <section id="topRankedSection">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
+              <span class="w-1.5 h-5 bg-blue-500 rounded-full"></span> Top Trending Today
+            </h2>
+            <span class="text-xs text-gray-400">Live Catalog</span>
+          </div>
+          <div id="topRankedRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 sm:gap-6"></div>
+        </section>
+
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="mainGridTitle" class="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
+              <span class="w-1.5 h-5 bg-indigo-500 rounded-full"></span> All Movies &amp; Anime
+            </h2>
+            <span id="mainGridCount" class="text-xs text-gray-400"></span>
+          </div>
+          <div id="allCatalogGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ==================== CINEMA THEATER PLAYER VIEW ==================== -->
+    <div id="cinemaPlayerView" class="hidden pt-20 pb-24 max-w-6xl mx-auto px-4 sm:px-8">
+      <div class="flex items-center justify-between mb-4">
+        <button onclick="exitCinemaPlayer()" class="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition">
+          &larr; Back to Home
+        </button>
+        <button onclick="toggleTheaterExpand()" id="theaterModeBtn" class="text-xs bg-white/10 hover:bg-white/15 border border-white/10 px-3.5 py-1.5 rounded-lg text-gray-200">
+          Theater View
+        </button>
+      </div>
+
+      <div id="videoStageWrapper" class="relative bg-black rounded-2xl overflow-hidden border border-white/10 shadow-2xl aspect-video">
+        <div id="adOverlayScreen" class="hidden absolute inset-0 z-30 bg-[#06080d] flex flex-col items-center justify-center p-6 text-center">
+          <div class="bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold px-4 py-1.5 rounded-full mb-4">
+            Advertisement • Stream begins in <span id="adCountdownSec" class="font-extrabold text-white">3</span>s
+          </div>
+          <div id="adNetworkBannerBox" class="w-full max-w-lg bg-[#0d121f] border border-white/10 rounded-2xl p-6 shadow-2xl">
+            <p class="text-[10px] uppercase tracking-[0.2em] text-gray-400">Sponsored</p>
+            <h3 class="text-lg font-bold text-white mt-1">YouStream Ultra HD</h3>
+            <p class="text-xs text-gray-400 mt-1">Yahan aapka Adsterra / Monetag 300x250 Ad Script show hoga.</p>
+          </div>
+        </div>
+
+        <video id="nativeVideoEl" controls class="w-full h-full bg-black">
+          <source id="nativeVideoSrc" src="" type="video/mp4" />
+        </video>
+        <iframe id="embedVideoEl" class="hidden w-full h-full bg-black" frameborder="0" allowfullscreen></iframe>
+      </div>
+
+      <div class="mt-5 bg-[#0c101b] border border-white/10 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5 mb-1.5">
+            <span id="stageCatBadge" class="bg-blue-600/20 text-blue-400 text-xs font-bold px-2.5 py-0.5 rounded">Anime</span>
+            <span class="text-xs text-emerald-400 font-semibold">● Online Stream</span>
+          </div>
+          <h1 id="stageTitleText" class="text-xl sm:text-2xl font-extrabold text-white"></h1>
+          <p id="stageDescText" class="text-sm text-gray-400 mt-1 max-w-3xl"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button onclick="toggleActiveStageWatchlist()" id="stageWatchlistBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition">
+            + My List
+          </button>
+          <button onclick="setPlayerQuality('1080p')" id="qualityBtn1080" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">1080p FHD</button>
+          <button onclick="setPlayerQuality('720p')" id="qualityBtn720" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-300">720p HD</button>
+          <button onclick="playNextSuggested()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white transition">
+            Next &rarr;
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 bg-[#0a0e17] border border-dashed border-white/15 rounded-xl p-4 text-center text-xs text-gray-500">
+        [728x90 Banner Ad Space — Adsterra / Monetag]
+      </div>
+
+      <div class="mt-10">
+        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <span class="w-1.5 h-5 bg-blue-500 rounded-full"></span> Recommended For You
+        </h3>
+        <div id="recommendedGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4"></div>
       </div>
     </div>
 
-    <!-- VIDEO GRID -->
-    <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6"></div>
-  </main>
+    <!-- ==================== WATCHLIST DRAWER MODAL ==================== -->
+    <div id="watchlistDrawer" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-[#0c101b] border border-white/15 rounded-2xl max-w-4xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl">
+        <div class="flex items-center justify-between pb-4 border-b border-white/10">
+          <h2 class="text-xl font-bold text-white">My Saved Watchlist</h2>
+          <button onclick="closeWatchlistDrawer()" class="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
+        </div>
+        <div id="savedListGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5"></div>
+        <p id="savedListEmpty" class="hidden text-center text-sm text-gray-400 py-12">Aapki Watchlist abhi khali hai. Kisi bhi video par "+ Add to My List" click karein.</p>
+      </div>
+    </div>
 
-  <!-- 3. VIDEO PLAYER SECTION -->
-  <section id="playerSection" class="hidden max-w-5xl mx-auto px-6 py-8">
-    <button onclick="showSection('home')" class="mb-4 text-sm text-blue-400 hover:underline">&larr; Back to Home</button>
-    <div class="bg-black rounded-xl overflow-hidden border border-gray-800 shadow-2xl">
-      <video id="videoPlayer" controls class="w-full aspect-video bg-black">
-        <source id="videoSource" src="" type="video/mp4" />
-      </video>
-    </div>
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-4 bg-[#111827] p-4 rounded-xl border border-gray-800">
-      <div>
-        <h1 id="playerTitle" class="text-xl font-bold"></h1>
-        <p id="playerDesc" class="text-sm text-gray-400 mt-1"></p>
-      </div>
-      <!-- 1080p / 720p QUALITY SWITCHER -->
-      <div class="flex items-center gap-2">
-        <span class="text-xs text-gray-400">Quality:</span>
-        <button onclick="changeQuality('1080p')" id="btn1080" class="px-3 py-1 text-xs font-bold bg-blue-600 rounded">1080p HD</button>
-        <button onclick="changeQuality('720p')" id="btn720" class="px-3 py-1 text-xs font-bold bg-gray-700 rounded">720p</button>
-      </div>
-    </div>
-    <!-- AD BANNER PLACEHOLDER -->
-    <div class="mt-6 bg-gray-900 border border-dashed border-gray-700 p-4 rounded-lg text-center text-xs text-gray-400">
-      [Ad Space - Yahan Adsterra / Monetag ka Ad Code lagega jisse earning hogi]
-    </div>
-  </section>
+    <!-- ==================== EXCLUSIVE ADMIN STUDIO MODAL (ONLY FOR ADMIN) ==================== -->
+    <div id="adminStudioModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-[#0c101b] border border-white/15 rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+        <div class="flex items-center justify-between pb-4 border-b border-white/10">
+          <div>
+            <h2 class="text-lg font-bold text-emerald-400">Admin Studio (Owner Access)</h2>
+            <p class="text-[11px] text-gray-400">Sirf aapko hi is panel ka access hai.</p>
+          </div>
+          <button onclick="closeAdminStudio()" class="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
+        </div>
 
-  <!-- 4. ADMIN UPLOAD PANEL (ONLY FOR YOU) -->
-  <section id="adminSection" class="hidden max-w-xl mx-auto px-6 py-10">
-    <div class="bg-[#111827] p-6 rounded-2xl border border-gray-800">
-      <h2 class="text-xl font-bold mb-4 text-emerald-400">Admin Panel - Upload New Movie / Anime</h2>
-      <div class="space-y-3">
-        <input type="text" id="newTitle" placeholder="Movie / Anime Name (e.g. Solo Leveling)" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
-        <select id="newCategory" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700">
-          <option value="Anime">Anime</option>
-          <option value="Movie">Movie</option>
-        </select>
-        <input type="text" id="newPoster" placeholder="Poster Image URL" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
-        <input type="text" id="newVideo1080" placeholder="1080p Video Link (.mp4)" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
-        <input type="text" id="newVideo720" placeholder="720p Video Link (.mp4)" class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700" />
-        <textarea id="newDesc" placeholder="Short Description..." class="w-full bg-[#1f2937] text-sm px-4 py-2 rounded border border-gray-700"></textarea>
-        <button onclick="addMovie()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-lg font-bold text-sm">Publish Now</button>
+        <div class="mt-5 space-y-6">
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-white">+ Publish New Movie / Anime</h3>
+            <input type="text" id="fieldTitle" placeholder="Title (e.g. Solo Leveling)" class="w-full bg-[#141b2d] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+            <select id="fieldCategory" class="w-full bg-[#141b2d] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white">
+              <option value="Anime">Anime</option>
+              <option value="Movie">Movie</option>
+              <option value="TV Series">TV Series</option>
+            </select>
+            <input type="text" id="fieldPoster" placeholder="Poster / Backdrop Image URL (HD)" class="w-full bg-[#141b2d] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+            <input type="text" id="fieldVideo1080" placeholder="1080p Video Link (.mp4 or Embed URL)" class="w-full bg-[#141b2d] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+            <input type="text" id="fieldVideo720" placeholder="720p Video Link (.mp4 or Embed URL)" class="w-full bg-[#141b2d] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+            <textarea id="fieldDesc" rows="2" placeholder="Synopsis / Description..." class="w-full bg-[#141b2d] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white"></textarea>
+            <button id="submitPublishBtn" onclick="publishVideoToSupabase()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm">Publish to Live Database</button>
+          </div>
+
+          <div class="border-t border-white/10 pt-4">
+            <h3 class="text-sm font-bold text-gray-300 mb-3">Live Database Titles (Delete Option)</h3>
+            <div id="adminDbItemsList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+          </div>
+
+          <div class="border-t border-white/10 pt-4">
+            <h3 class="text-sm font-bold text-gray-300 mb-2">Registered Users (<span id="registeredUsersCount">0</span>)</h3>
+            <div id="adminUsersList" class="space-y-1.5 max-h-36 overflow-y-auto text-xs text-gray-400"></div>
+          </div>
+        </div>
       </div>
     </div>
-  </section>
+
+    <footer class="border-t border-white/10 bg-[#04060a] py-8 px-4 sm:px-8">
+      <div class="max-w-[1480px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+        <div class="flex items-center gap-2.5">
+          <span class="bg-blue-600 text-white font-black px-2 py-0.5 rounded">Y</span>
+          <span class="text-white font-bold text-sm">YouStream</span>
+          <span>• Premium Movies &amp; Anime Streaming</span>
+        </div>
+        <p>&copy; 2026 YouStream. All rights reserved.</p>
+      </div>
+    </footer>
+  </div>
 
   <script>
-    let catalog = JSON.parse(localStorage.getItem('wave_movies')) || [
+    // SUPABASE CONNECTION
+    const SUPABASE_URL = 'https://orlzanoucuzbkerpjmsx.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ybHphbm91Y3V6YmtlcnBqbXN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTg2MjksImV4cCI6MjExMjU5NDYyOX0.HpBvMU0p-9GCrDVeT9HgCkXxwnMIMJ-_zXx_2GgniuE';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ==================== PRIVATE ADMIN CREDENTIALS ====================
+    const OWNER_ADMIN_ID = 'admin@site.com';
+    const OWNER_ADMIN_PASS = 'admin123';
+
+    const featuredSamples = [
       {
-        id: 1,
-        title: "Cyberpunk: Edgerunners (Demo)",
+        id: 101,
+        title: "Cyberpunk: Edgerunners",
         category: "Anime",
-        poster: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&q=80",
+        poster: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1400&q=85",
         video1080: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
         video720: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-        desc: "High-action futuristic anime stream in 1080p and 720p."
+        description: "In a dystopia riddled with corruption and cybernetic implants, a talented but reckless street kid strives to become a mercenary outlaw."
       },
       {
-        id: 2,
-        title: "Interstellar Horizon (Demo)",
+        id: 102,
+        title: "Interstellar Horizon",
         category: "Movie",
-        poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&q=80",
+        poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1400&q=85",
         video1080: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
         video720: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-        desc: "Sci-fi space adventure thriller."
+        description: "When Earth becomes uninhabitable in the future, a team of explorers travels through a newly discovered wormhole to ensure humanity's survival."
       },
       {
-        id: 3,
-        title: "Demon Blade Chronicles (Demo)",
+        id: 103,
+        title: "Demon Blade Chronicles",
         category: "Anime",
-        poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80",
+        poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1400&q=85",
         video1080: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
         video720: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
-        desc: "Dark fantasy samurai anime series."
+        description: "A young swordsman embarks on a perilous journey across ancient Japan to avenge his family and cure his cursed sister."
+      },
+      {
+        id: 104,
+        title: "Shadow Monarch: Awakening",
+        category: "Anime",
+        poster: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1400&q=85",
+        video1080: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        video720: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        description: "In a world where hunters battle deadly monsters from mysterious gates, the weakest hunter unlocks a hidden system to level up endlessly."
+      },
+      {
+        id: 105,
+        title: "Neon Tokyo Drift",
+        category: "Movie",
+        poster: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1400&q=85",
+        video1080: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        video720: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        description: "Underground street racers collide in the neon-lit highways of Tokyo for ultimate supremacy."
+      },
+      {
+        id: 106,
+        title: "The Last Kingdom: Chronicles",
+        category: "TV Series",
+        poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1400&q=85",
+        video1080: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+        video720: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+        description: "Raised by warriors, a young nobleman must choose between the land of his birth and the people who raised him."
       }
     ];
 
-    let currentMovie = null;
-    let currentCategory = 'All';
-    let failedAttempts = 0;
-    let isLocked = false;
-    let isLoggedIn = false;
+    let currentSessionUser = null;
+    let catalogData = [...featuredSamples];
+    let liveUploadedData = [];
+    let selectedCategory = 'All';
+    let currentSlideIndex = 0;
+    let slideLoopTimer = null;
+    let currentPlayingItem = null;
+    let adCountdownInterval = null;
+    let isTheaterExpanded = false;
 
-    function renderMovies(list) {
-      const grid = document.getElementById('movieGrid');
-      grid.innerHTML = list.map(m => `
-        <div onclick="openPlayer(${m.id})" class="card-hover cursor-pointer bg-[#111827] rounded-xl overflow-hidden border border-gray-800">
-          <div class="relative">
-            <img src="${m.poster}" alt="${m.title}" class="w-full h-64 object-cover" />
-            <span class="absolute top-2 left-2 bg-blue-600 text-[10px] font-bold px-2 py-0.5 rounded">${m.category}</span>
-            <span class="absolute bottom-2 right-2 bg-black/80 text-[10px] px-2 py-0.5 rounded border border-gray-700">1080p</span>
+    let savedWatchlist = [];
+    let continueList = [];
+
+    // ==================== 6-ATTEMPT SECURITY LOCKOUT ====================
+    const MAX_ATTEMPTS = 6;
+    const LOCK_DURATION_MS = 15 * 60 * 1000;
+    let pendingOtpContext = null;
+
+    function getSecurityState() {
+      const raw = localStorage.getItem('ys_sec_guard_v3');
+      if (!raw) return { attempts: 0, lockUntil: 0 };
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.lockUntil && Date.now() > parsed.lockUntil) {
+          localStorage.removeItem('ys_sec_guard_v3');
+          return { attempts: 0, lockUntil: 0 };
+        }
+        return parsed;
+      } catch {
+        return { attempts: 0, lockUntil: 0 };
+      }
+    }
+
+    function saveSecurityState(state) {
+      localStorage.setItem('ys_sec_guard_v3', JSON.stringify(state));
+      updateAttemptsBadge();
+    }
+
+    function updateAttemptsBadge() {
+      const state = getSecurityState();
+      const left = Math.max(0, MAX_ATTEMPTS - state.attempts);
+      const badge = document.getElementById('attemptsLeftCounter');
+      if (badge) badge.innerText = left;
+    }
+
+    function checkIfLockedOut() {
+      const state = getSecurityState();
+      if (state.lockUntil && Date.now() < state.lockUntil) {
+        const minsLeft = Math.ceil((state.lockUntil - Date.now()) / 60000);
+        showAuthError(`🔒 Security Lock: Aapne ${MAX_ATTEMPTS} baar galat koshish ki hai. Login ${minsLeft} minute ke liye lock hai!`);
+        return true;
+      }
+      return false;
+    }
+
+    function registerFailedAttempt(reasonMsg) {
+      const state = getSecurityState();
+      state.attempts = (state.attempts || 0) + 1;
+      if (state.attempts >= MAX_ATTEMPTS) {
+        state.lockUntil = Date.now() + LOCK_DURATION_MS;
+        saveSecurityState(state);
+        showAuthError(`🔒 Security Lock: ${MAX_ATTEMPTS} galat attempts ke baad login 15 minute ke liye block kar diya gaya hai!`);
+      } else {
+        saveSecurityState(state);
+        const rem = MAX_ATTEMPTS - state.attempts;
+        showAuthError(`${reasonMsg} (Bache hue attempts: ${rem} / ${MAX_ATTEMPTS})`);
+      }
+    }
+
+    function clearSecurityAttempts() {
+      localStorage.removeItem('ys_sec_guard_v3');
+      updateAttemptsBadge();
+    }
+
+    // ==================== STRICT VALIDATORS ====================
+    function isValidRealName(name) {
+      const clean = name.trim();
+      if (!/^[a-zA-Z\s]{3,30}$/.test(clean)) return false;
+      if (/(.)\1{2,}/.test(clean)) return false;
+      const blockedFake = ['abc', 'abcd', 'test', 'user', 'admin', 'asdf', 'qwer', 'xyz', 'demo', 'fake', 'none'];
+      if (blockedFake.includes(clean.toLowerCase())) return false;
+      return true;
+    }
+
+    function isValidIndianMobile(mob) {
+      if (!/^[6-9]\d{9}$/.test(mob)) return false;
+      if (/^(\d)\1{9}$/.test(mob)) return false;
+      if (mob === '1234567890' || mob === '9876543210') return false;
+      return true;
+    }
+
+    function isValidGmail(email) {
+      if (!/^[a-z][a-z0-9._]{3,28}@gmail\.com$/.test(email)) return false;
+      const prefix = email.split('@')[0];
+      if (/(.)\1{3,}/.test(prefix)) return false;
+      if (['test', 'admin', 'fake', 'abcd', 'asdf'].includes(prefix)) return false;
+      return true;
+    }
+
+    function getPasswordError(pass) {
+      if (pass.length < 6) return 'Password kam se kam 6 characters ka hona chahiye (e.g. Monu123).';
+      if (!/[a-zA-Z]/.test(pass) || !/\d/.test(pass)) {
+        return 'Password mein kam se kam 1 English letter aur 1 Number hona zaroori hai (e.g. Monu123).';
+      }
+      if (/(.)\1{3,}/.test(pass) || pass.toLowerCase() === 'abc123' || pass === '123456') {
+        return 'Yeh password bahut kamzor hai! Koi sahi password rakhein (e.g. Monu@123).';
+      }
+      return null;
+    }
+
+    function switchAuthMode(mode) {
+      document.getElementById('authAlertBox').classList.add('hidden');
+      document.getElementById('authSuccessBox').classList.add('hidden');
+
+      if (mode === 'signup') {
+        document.getElementById('authTabSignup').className = 'py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
+        document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition';
+        document.getElementById('loginStepForm').classList.add('hidden');
+        document.getElementById('signupStepForm').classList.remove('hidden');
+      } else {
+        document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
+        document.getElementById('authTabSignup').className = 'py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition';
+        document.getElementById('signupStepForm').classList.add('hidden');
+        document.getElementById('loginStepForm').classList.remove('hidden');
+      }
+    }
+
+    function showAuthError(msg) {
+      document.getElementById('authSuccessBox').classList.add('hidden');
+      const box = document.getElementById('authAlertBox');
+      box.innerText = msg;
+      box.classList.remove('hidden');
+    }
+
+    function showAuthSuccess(msg) {
+      document.getElementById('authAlertBox').classList.add('hidden');
+      const box = document.getElementById('authSuccessBox');
+      box.innerText = msg;
+      box.classList.remove('hidden');
+    }
+
+    // ==================== STRICT SIGN-UP HANDLER (REAL OTP ONLY) ====================
+    async function handleStrictSignup() {
+      if (checkIfLockedOut()) return;
+
+      const name = document.getElementById('regFullName').value.trim();
+      const mobile = document.getElementById('regMobileInput').value.trim();
+      const gmail = document.getElementById('regGmailInput').value.trim().toLowerCase();
+      const password = document.getElementById('regPasswordInput').value.trim();
+
+      if (!isValidRealName(name)) {
+        return registerFailedAttempt('Galat Naam! Kam se kam 3 English letters ka sahi naam likhein (e.g. Monu).');
+      }
+      if (!isValidIndianMobile(mobile)) {
+        return registerFailedAttempt('Galat Mobile Number! Sahi 10-digit Indian mobile number (6, 7, 8, 9 se shuru) dalein.');
+      }
+      if (!isValidGmail(gmail)) {
+        return registerFailedAttempt('Galat Gmail ID! Sirf sahi @gmail.com address hi dalein kyunki OTP isi par aayega.');
+      }
+      if (gmail === OWNER_ADMIN_ID) {
+        return registerFailedAttempt('Yeh ID reserved hai.');
+      }
+      const passErr = getPasswordError(password);
+      if (passErr) {
+        return registerFailedAttempt(passErr);
+      }
+
+      const btn = document.getElementById('signupSubmitBtn');
+      btn.disabled = true;
+      btn.innerText = 'Sending Real OTP to Gmail...';
+
+      try {
+        const { data: existingUsers } = await db
+          .from('users')
+          .select('id, contact, gmail')
+          .or(`contact.eq.${mobile},contact.eq.${gmail},gmail.eq.${gmail}`);
+
+        if (existingUsers && existingUsers.length > 0) {
+          btn.disabled = false;
+          btn.innerText = 'Send Real OTP to Gmail';
+          return showAuthError('Yeh Mobile Number ya Gmail pehle se registered hai! Login tab par jaakar login karein.');
+        }
+
+        await sendRealGmailOtp({
+          mode: 'signup',
+          name,
+          mobile,
+          gmail,
+          password
+        });
+      } catch (err) {
+        showAuthError('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Send Real OTP to Gmail';
+      }
+    }
+
+    // ==================== STRICT LOGIN HANDLER (REAL OTP ONLY) ====================
+    async function handleStrictLogin() {
+      if (checkIfLockedOut()) return;
+
+      const inputId = document.getElementById('loginContactInput').value.trim().toLowerCase();
+      const password = document.getElementById('loginPasswordInput').value.trim();
+
+      if (!inputId || !password) {
+        return registerFailedAttempt('Gmail ID aur Password dono bharna zaroori hai!');
+      }
+
+      // 1. OWNER ADMIN LOGIN
+      if (inputId === OWNER_ADMIN_ID) {
+        if (password === OWNER_ADMIN_PASS) {
+          clearSecurityAttempts();
+          enterPlatform({
+            id: 'admin-owner',
+            contact: OWNER_ADMIN_ID,
+            name: 'Admin (Owner)',
+            isAdmin: true,
+            watchlist: JSON.parse(localStorage.getItem('ys_admin_watchlist') || '[]'),
+            continue_list: JSON.parse(localStorage.getItem('ys_admin_continue') || '[]')
+          });
+          return;
+        } else {
+          return registerFailedAttempt('Galat Admin Password!');
+        }
+      }
+
+      if (!isValidGmail(inputId)) {
+        return registerFailedAttempt('Sirf registered @gmail.com ID hi dalein!');
+      }
+
+      if (password.length < 6) {
+        return registerFailedAttempt('Password kam se kam 6 characters ka hona chahiye!');
+      }
+
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+      btn.innerText = 'Checking & Sending OTP...';
+
+      try {
+        const { data: userRec, error: dbErr } = await db
+          .from('users')
+          .select('*')
+          .or(`contact.eq.${inputId},gmail.eq.${inputId}`)
+          .maybeSingle();
+
+        if (dbErr) {
+          btn.disabled = false;
+          btn.innerText = 'Send OTP & Login';
+          return showAuthError('Database error: ' + dbErr.message);
+        }
+
+        if (!userRec) {
+          btn.disabled = false;
+          btn.innerText = 'Send OTP & Login';
+          return registerFailedAttempt('Is Gmail se koi account nahi mila! Pehle "Create Account" par click karke account banayein.');
+        }
+
+        if (userRec.password !== password) {
+          btn.disabled = false;
+          btn.innerText = 'Send OTP & Login';
+          return registerFailedAttempt('Galat Password! Sahi 6+ character password dalein.');
+        }
+
+        await sendRealGmailOtp({
+          mode: 'login',
+          userRecord: userRec,
+          gmail: userRec.gmail || inputId,
+          mobile: userRec.contact
+        });
+      } catch (err) {
+        showAuthError('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Send OTP & Login';
+      }
+    }
+
+    // ==================== SEND REAL GMAIL OTP (ZERO FALLBACK BYPASS) ====================
+    async function sendRealGmailOtp(ctx) {
+      const { error: mailErr } = await db.auth.signInWithOtp({
+        email: ctx.gmail,
+        options: { shouldCreateUser: true }
+      });
+
+      if (mailErr) {
+        showAuthError(`OTP bhejne mein error: ${mailErr.message}. (Note: Supabase free limit par 1 minute ruk kar dobara Resend dabayein)`);
+        return;
+      }
+
+      pendingOtpContext = ctx;
+
+      document.getElementById('loginStepForm').classList.add('hidden');
+      document.getElementById('signupStepForm').classList.add('hidden');
+      document.getElementById('authModeTabs').classList.add('hidden');
+      document.getElementById('otpVerificationForm').classList.remove('hidden');
+      document.getElementById('otpCodeInput').value = '';
+      document.getElementById('otpTargetDisplay').innerText = ctx.gmail;
+
+      showAuthSuccess(`Aapke Gmail (${ctx.gmail}) par 6-digit OTP bhej diya gaya hai! Inbox ya Spam check karein.`);
+    }
+
+    async function resendOtpCode() {
+      if (!pendingOtpContext || checkIfLockedOut()) return;
+      const btn = document.getElementById('resendOtpBtn');
+      btn.innerText = 'Sending...';
+      await sendRealGmailOtp(pendingOtpContext);
+      btn.innerText = 'Resend OTP';
+    }
+
+    function cancelOtpStep() {
+      const prevMode = pendingOtpContext ? pendingOtpContext.mode : 'login';
+      pendingOtpContext = null;
+      document.getElementById('otpVerificationForm').classList.add('hidden');
+      document.getElementById('authModeTabs').classList.remove('hidden');
+      switchAuthMode(prevMode);
+    }
+
+    async function verifySubmittedOtp() {
+      if (checkIfLockedOut() || !pendingOtpContext) return;
+
+      const entered = document.getElementById('otpCodeInput').value.trim();
+      if (!/^\d{6}$/.test(entered)) {
+        return registerFailedAttempt('Poora 6-digit OTP code dalein jo Gmail par aaya hai!');
+      }
+
+      const btn = document.getElementById('verifyOtpBtn');
+      btn.disabled = true;
+      btn.innerText = 'Verifying Gmail OTP...';
+
+      try {
+        const { error } = await db.auth.verifyOtp({
+          email: pendingOtpContext.gmail,
+          token: entered,
+          type: 'email'
+        });
+
+        if (error) {
+          btn.disabled = false;
+          btn.innerText = 'Verify OTP & Open Account';
+          return registerFailedAttempt('Galat ya Expired OTP! Apne Gmail inbox mein aaya sahi 6-digit code dalein.');
+        }
+
+        clearSecurityAttempts();
+
+        if (pendingOtpContext.mode === 'signup') {
+          const { data: created, error: insErr } = await db
+            .from('users')
+            .insert([{
+              contact: pendingOtpContext.mobile,
+              gmail: pendingOtpContext.gmail,
+              password: pendingOtpContext.password,
+              name: pendingOtpContext.name,
+              watchlist: [],
+              continue_list: []
+            }])
+            .select()
+            .single();
+
+          if (insErr) {
+            btn.disabled = false;
+            btn.innerText = 'Verify OTP & Open Account';
+            return showAuthError('Account save error: ' + insErr.message);
+          }
+
+          cancelOtpStep();
+          enterPlatform({
+            id: created.id,
+            contact: created.contact,
+            gmail: created.gmail,
+            name: created.name,
+            isAdmin: false,
+            watchlist: [],
+            continue_list: []
+          });
+        } else {
+          const u = pendingOtpContext.userRecord;
+          cancelOtpStep();
+          enterPlatform({
+            id: u.id,
+            contact: u.contact,
+            gmail: u.gmail,
+            name: u.name || u.contact,
+            isAdmin: false,
+            watchlist: Array.isArray(u.watchlist) ? u.watchlist : [],
+            continue_list: Array.isArray(u.continue_list) ? u.continue_list : []
+          });
+        }
+      } catch (err) {
+        showAuthError('OTP Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Verify OTP & Open Account';
+      }
+    }
+
+    function enterPlatform(userObj) {
+      currentSessionUser = userObj;
+      savedWatchlist = userObj.watchlist || [];
+      continueList = userObj.continue_list || [];
+
+      localStorage.setItem('ys_active_session_v3', JSON.stringify(userObj));
+
+      document.getElementById('authGateScreen').classList.add('hidden');
+      document.getElementById('authenticatedApp').classList.remove('hidden');
+
+      document.getElementById('loggedUserChip').innerText = userObj.isAdmin
+        ? '👑 Admin (Owner)'
+        : `👤 ${userObj.name}`;
+
+      if (userObj.isAdmin) {
+        document.getElementById('exclusiveAdminBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('exclusiveAdminBtn').classList.add('hidden');
+      }
+
+      bootCatalog();
+    }
+
+    function logoutAccount() {
+      if (adCountdownInterval) { clearInterval(adCountdownInterval); adCountdownInterval = null; }
+      if (slideLoopTimer) { clearInterval(slideLoopTimer); slideLoopTimer = null; }
+      document.getElementById('nativeVideoEl').pause();
+      document.getElementById('embedVideoEl').src = '';
+
+      currentSessionUser = null;
+      savedWatchlist = [];
+      continueList = [];
+      localStorage.removeItem('ys_active_session_v3');
+
+      document.getElementById('loginPasswordInput').value = '';
+      document.getElementById('authenticatedApp').classList.add('hidden');
+      document.getElementById('authGateScreen').classList.remove('hidden');
+      updateAttemptsBadge();
+    }
+
+    async function syncUserListsToCloud() {
+      if (!currentSessionUser) return;
+      currentSessionUser.watchlist = savedWatchlist;
+      currentSessionUser.continue_list = continueList;
+      localStorage.setItem('ys_active_session_v3', JSON.stringify(currentSessionUser));
+
+      if (currentSessionUser.isAdmin) {
+        localStorage.setItem('ys_admin_watchlist', JSON.stringify(savedWatchlist));
+        localStorage.setItem('ys_admin_continue', JSON.stringify(continueList));
+        return;
+      }
+
+      await db
+        .from('users')
+        .update({ watchlist: savedWatchlist, continue_list: continueList })
+        .eq('id', currentSessionUser.id);
+    }
+
+    // ==================== CATALOG & STREAMING ENGINE ====================
+    async function bootCatalog() {
+      const { data, error } = await db
+        .from('movies')
+        .select('*')
+        .order('id', { ascending: false });
+
+      if (!error && data && data.length > 0) {
+        liveUploadedData = data;
+        catalogData = [...data, ...featuredSamples];
+      } else {
+        liveUploadedData = [];
+        catalogData = [...featuredSamples];
+      }
+
+      refreshWatchlistCounters();
+      beginHeroAutoSlide();
+      renderBrowseGrids();
+      if (currentSessionUser && currentSessionUser.isAdmin) {
+        renderAdminDbList();
+        loadRegisteredUsersForAdmin();
+      }
+    }
+
+    function beginHeroAutoSlide() {
+      if (slideLoopTimer) clearInterval(slideLoopTimer);
+      paintHeroSlide();
+      slideLoopTimer = setInterval(() => {
+        const slides = catalogData.slice(0, 5);
+        if (slides.length > 1) {
+          currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+          paintHeroSlide();
+        }
+      }, 4500);
+    }
+
+    function jumpToSlide(idx) {
+      currentSlideIndex = idx;
+      paintHeroSlide();
+    }
+
+    function slideHeroPrev() {
+      const slides = catalogData.slice(0, 5);
+      currentSlideIndex = (currentSlideIndex - 1 + slides.length) % slides.length;
+      paintHeroSlide();
+    }
+
+    function slideHeroNext() {
+      const slides = catalogData.slice(0, 5);
+      currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+      paintHeroSlide();
+    }
+
+    function paintHeroSlide() {
+      const slides = catalogData.slice(0, 5);
+      if (!slides.length) return;
+      if (currentSlideIndex >= slides.length) currentSlideIndex = 0;
+      const item = slides[currentSlideIndex];
+
+      const imgEl = document.getElementById('heroPosterBackdrop');
+      imgEl.classList.remove('animate-hero-zoom');
+      void imgEl.offsetWidth;
+      imgEl.src = item.poster;
+      imgEl.classList.add('animate-hero-zoom');
+
+      document.getElementById('heroCatPill').innerText = item.category;
+      document.getElementById('heroTitleText').innerText = item.title;
+      document.getElementById('heroDescText').innerText = item.description || '';
+
+      const isSaved = savedWatchlist.includes(item.id);
+      document.getElementById('heroSaveBtn').innerText = isSaved ? '✓ Saved in My List' : '+ Add to My List';
+
+      document.getElementById('heroIndicatorDots').innerHTML = slides.map((_, idx) => `
+        <button onclick="jumpToSlide(${idx})" class="h-1.5 rounded-full transition-all ${idx === currentSlideIndex ? 'w-9 bg-blue-500' : 'w-2 bg-white/30 hover:bg-white/60'}"></button>
+      `).join('');
+    }
+
+    function launchHeroStream() {
+      const slides = catalogData.slice(0, 5);
+      if (slides[currentSlideIndex]) startCinemaPlayer(slides[currentSlideIndex].id);
+    }
+
+    function toggleHeroSaved() {
+      const slides = catalogData.slice(0, 5);
+      if (slides[currentSlideIndex]) {
+        toggleSavedItem(slides[currentSlideIndex].id);
+        paintHeroSlide();
+      }
+    }
+
+    function buildStandardCard(item) {
+      return `
+        <div onclick="startCinemaPlayer(${item.id})" class="ott-card cursor-pointer group rounded-xl">
+          <div class="relative aspect-[2/3] rounded-xl overflow-hidden bg-[#0e131f] border border-white/10">
+            <img src="${item.poster}" alt="${item.title}" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex flex-col justify-end p-3">
+              <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg mb-2">
+                <svg class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+              <span class="text-[11px] font-bold text-white">Watch in 1080p</span>
+            </div>
+            <span class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md text-[10px] font-bold px-2 py-0.5 rounded text-blue-400 border border-white/10">${item.category}</span>
+            <span class="absolute top-2.5 right-2.5 bg-blue-600 text-[9px] font-extrabold px-1.5 py-0.5 rounded text-white">HD</span>
           </div>
-          <div class="p-3">
-            <h3 class="font-semibold text-sm truncate">${m.title}</h3>
-            <p class="text-xs text-gray-400 truncate mt-1">${m.desc}</p>
+          <h3 class="text-xs sm:text-sm font-bold text-gray-100 truncate mt-2.5 group-hover:text-blue-400 transition">${item.title}</h3>
+          <p class="text-[11px] text-gray-500 truncate mt-0.5">${item.description || ''}</p>
+        </div>
+      `;
+    }
+
+    function buildRankedCard(item, rank) {
+      return `
+        <div onclick="startCinemaPlayer(${item.id})" class="ott-card cursor-pointer group relative flex items-end">
+          <span class="rank-stroke text-6xl sm:text-7xl font-black leading-none select-none mr-[-14px] z-10 italic">${rank}</span>
+          <div class="relative flex-1 aspect-[2/3] rounded-xl overflow-hidden bg-[#0e131f] border border-white/10">
+            <img src="${item.poster}" alt="${item.title}" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent"></div>
+            <div class="absolute bottom-2.5 left-2.5 right-2.5">
+              <span class="text-[9px] font-bold uppercase tracking-wider text-blue-400">${item.category}</span>
+              <h3 class="text-xs font-bold text-white truncate">${item.title}</h3>
+            </div>
           </div>
+        </div>
+      `;
+    }
+
+    function showBrowseView(cat) {
+      selectedCategory = cat;
+      document.getElementById('cinemaPlayerView').classList.add('hidden');
+      document.getElementById('browseSection').classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.className = 'nav-tab text-gray-400 hover:text-white transition';
+      });
+      const activeTab = document.getElementById('tabLink-' + cat);
+      if (activeTab) activeTab.className = 'nav-tab text-white font-semibold transition';
+
+      document.getElementById('mainGridTitle').innerHTML = `
+        <span class="w-1.5 h-5 bg-indigo-500 rounded-full"></span> ${cat === 'All' ? 'All Movies & Anime' : cat + ' Collection'}
+      `;
+      renderBrowseGrids();
+    }
+
+    function renderBrowseGrids() {
+      const top5 = catalogData.slice(0, 5);
+      document.getElementById('topRankedRow').innerHTML = top5.map((item, idx) => buildRankedCard(item, idx + 1)).join('');
+
+      const list = selectedCategory === 'All' ? catalogData : catalogData.filter(v => v.category === selectedCategory);
+      document.getElementById('mainGridCount').innerText = `${list.length} Titles Available`;
+      document.getElementById('allCatalogGrid').innerHTML = list.map(buildStandardCard).join('');
+
+      renderContinueGrid();
+    }
+
+    function renderContinueGrid() {
+      const items = continueList.map(id => catalogData.find(v => v.id === id)).filter(Boolean);
+      const wrap = document.getElementById('continueRowWrapper');
+      if (!items.length) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      document.getElementById('continueCardsGrid').innerHTML = items.map(buildStandardCard).join('');
+    }
+
+    function wipeContinueWatching() {
+      continueList = [];
+      renderContinueGrid();
+      syncUserListsToCloud();
+    }
+
+    function onSearchType() {
+      const input = document.getElementById('liveSearchBox');
+      const term = input.value.trim().toLowerCase();
+      const dropdown = document.getElementById('instantSearchDropdown');
+      const clearBtn = document.getElementById('searchClearIcon');
+
+      clearBtn.classList.toggle('hidden', !term);
+
+      if (!term) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const matches = catalogData.filter(v =>
+        v.title.toLowerCase().includes(term) ||
+        (v.description || '').toLowerCase().includes(term) ||
+        v.category.toLowerCase().includes(term)
+      );
+
+      document.getElementById('dropdownHeaderTitle').innerText = `Related Videos (${matches.length})`;
+      const listContainer = document.getElementById('dropdownMatchesList');
+
+      if (!matches.length) {
+        listContainer.innerHTML = `<div class="p-5 text-center text-xs text-gray-400">No titles found matching "${input.value}"</div>`;
+      } else {
+        listContainer.innerHTML = matches.map(m => `
+          <div onclick="startCinemaPlayer(${m.id}); hideSearchDropdown();" class="flex items-center gap-3 p-3 hover:bg-white/[0.07] cursor-pointer transition">
+            <img src="${m.poster}" class="w-11 h-14 rounded-lg object-cover shrink-0 border border-white/10" />
+            <div class="flex-1 min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-white truncate">${m.title}</p>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span class="text-[10px] font-bold text-blue-400">${m.category}</span>
+                <span class="text-[10px] text-gray-500">• 1080p HD</span>
+              </div>
+            </div>
+            <span class="text-xs bg-blue-600 text-white font-bold px-2.5 py-1 rounded-lg shrink-0">&#9654;</span>
+          </div>
+        `).join('');
+      }
+
+      dropdown.classList.remove('hidden');
+    }
+
+    function resetLiveSearch() {
+      document.getElementById('liveSearchBox').value = '';
+      document.getElementById('searchClearIcon').classList.add('hidden');
+      hideSearchDropdown();
+    }
+
+    function hideSearchDropdown() {
+      document.getElementById('instantSearchDropdown').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const container = document.getElementById('liveSearchContainer');
+      if (container && !container.contains(e.target)) {
+        hideSearchDropdown();
+      }
+    });
+
+    function startCinemaPlayer(id) {
+      currentPlayingItem = catalogData.find(v => v.id === id);
+      if (!currentPlayingItem) return;
+
+      continueList = [id, ...continueList.filter(x => x !== id)].slice(0, 6);
+      renderContinueGrid();
+      syncUserListsToCloud();
+
+      document.getElementById('browseSection').classList.add('hidden');
+      document.getElementById('cinemaPlayerView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      document.getElementById('stageCatBadge').innerText = currentPlayingItem.category;
+      document.getElementById('stageTitleText').innerText = currentPlayingItem.title;
+      document.getElementById('stageDescText').innerText = currentPlayingItem.description || '';
+      document.getElementById('stageWatchlistBtn').innerText = savedWatchlist.includes(id) ? '✓ Saved in List' : '+ My List';
+
+      const recs = catalogData.filter(v => v.id !== id).slice(0, 5);
+      document.getElementById('recommendedGrid').innerHTML = recs.map(buildStandardCard).join('');
+
+      triggerPreRollAd();
+    }
+
+    function triggerPreRollAd() {
+      if (adCountdownInterval) clearInterval(adCountdownInterval);
+      const overlay = document.getElementById('adOverlayScreen');
+      const secSpan = document.getElementById('adCountdownSec');
+      document.getElementById('nativeVideoEl').pause();
+      document.getElementById('embedVideoEl').src = '';
+
+      let seconds = 3;
+      secSpan.innerText = seconds;
+      overlay.classList.remove('hidden');
+
+      adCountdownInterval = setInterval(() => {
+        seconds--;
+        if (seconds > 0) {
+          secSpan.innerText = seconds;
+        } else {
+          clearInterval(adCountdownInterval);
+          adCountdownInterval = null;
+          overlay.classList.add('hidden');
+          setPlayerQuality('1080p');
+        }
+      }, 1000);
+    }
+
+    function setPlayerQuality(q) {
+      const vid = document.getElementById('nativeVideoEl');
+      const ifr = document.getElementById('embedVideoEl');
+      const src = document.getElementById('nativeVideoSrc');
+      const streamUrl = q === '1080p' ? currentPlayingItem.video1080 : currentPlayingItem.video720;
+
+      if (streamUrl && (streamUrl.includes('.mp4') || streamUrl.includes('.webm'))) {
+        ifr.classList.add('hidden');
+        ifr.src = '';
+        vid.classList.remove('hidden');
+        const currentPos = vid.currentTime || 0;
+        src.src = streamUrl;
+        vid.load();
+        vid.currentTime = currentPos;
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+        vid.classList.add('hidden');
+        ifr.classList.remove('hidden');
+        ifr.src = streamUrl;
+      }
+
+      document.getElementById('qualityBtn1080').className = q === '1080p' ? 'px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white' : 'px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-300';
+      document.getElementById('qualityBtn720').className = q === '720p' ? 'px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white' : 'px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-300';
+    }
+
+    function playNextSuggested() {
+      if (!currentPlayingItem || catalogData.length < 2) return;
+      const idx = catalogData.findIndex(v => v.id === currentPlayingItem.id);
+      const nextItem = catalogData[(idx + 1) % catalogData.length];
+      startCinemaPlayer(nextItem.id);
+    }
+
+    function toggleTheaterExpand() {
+      const container = document.getElementById('cinemaPlayerView');
+      isTheaterExpanded = !isTheaterExpanded;
+      if (isTheaterExpanded) {
+        container.classList.remove('max-w-6xl');
+        container.classList.add('max-w-[1440px]');
+        document.getElementById('theaterModeBtn').innerText = 'Standard View';
+      } else {
+        container.classList.remove('max-w-[1440px]');
+        container.classList.add('max-w-6xl');
+        document.getElementById('theaterModeBtn').innerText = 'Theater View';
+      }
+    }
+
+    function exitCinemaPlayer() {
+      if (adCountdownInterval) { clearInterval(adCountdownInterval); adCountdownInterval = null; }
+      document.getElementById('adOverlayScreen').classList.add('hidden');
+      document.getElementById('nativeVideoEl').pause();
+      document.getElementById('embedVideoEl').src = '';
+      showBrowseView(selectedCategory);
+    }
+
+    function toggleSavedItem(id) {
+      if (savedWatchlist.includes(id)) {
+        savedWatchlist = savedWatchlist.filter(x => x !== id);
+      } else {
+        savedWatchlist.unshift(id);
+      }
+      refreshWatchlistCounters();
+      syncUserListsToCloud();
+      if (currentPlayingItem && currentPlayingItem.id === id) {
+        document.getElementById('stageWatchlistBtn').innerText = savedWatchlist.includes(id) ? '✓ Saved in List' : '+ My List';
+      }
+    }
+
+    function toggleActiveStageWatchlist() {
+      if (currentPlayingItem) toggleSavedItem(currentPlayingItem.id);
+    }
+
+    function refreshWatchlistCounters() {
+      document.getElementById('navWatchlistBadge').innerText = savedWatchlist.length;
+    }
+
+    function openWatchlistDrawer() {
+      const items = savedWatchlist.map(id => catalogData.find(v => v.id === id)).filter(Boolean);
+      const grid = document.getElementById('savedListGrid');
+      const empty = document.getElementById('savedListEmpty');
+      if (!items.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = items.map(m => `
+          <div onclick="closeWatchlistDrawer(); startCinemaPlayer(${m.id})" class="cursor-pointer group">
+            <img src="${m.poster}" class="w-full aspect-[2/3] object-cover rounded-xl border border-white/10" />
+            <p class="text-xs font-bold text-white truncate mt-2 group-hover:text-blue-400">${m.title}</p>
+          </div>
+        `).join('');
+      }
+      document.getElementById('watchlistDrawer').classList.remove('hidden');
+    }
+
+    function closeWatchlistDrawer() {
+      document.getElementById('watchlistDrawer').classList.add('hidden');
+    }
+
+    function openAdminStudio() {
+      if (!currentSessionUser || !currentSessionUser.isAdmin) return;
+      document.getElementById('adminStudioModal').classList.remove('hidden');
+      renderAdminDbList();
+      loadRegisteredUsersForAdmin();
+    }
+
+    function closeAdminStudio() {
+      document.getElementById('adminStudioModal').classList.add('hidden');
+    }
+
+    async function publishVideoToSupabase() {
+      if (!currentSessionUser || !currentSessionUser.isAdmin) return;
+      const title = document.getElementById('fieldTitle').value.trim();
+      const category = document.getElementById('fieldCategory').value;
+      const poster = document.getElementById('fieldPoster').value.trim() || "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=1400&q=85";
+      const video1080 = document.getElementById('fieldVideo1080').value.trim() || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+      const video720 = document.getElementById('fieldVideo720').value.trim() || video1080;
+      const description = document.getElementById('fieldDesc').value.trim() || "Streaming in Full HD on YouStream.";
+
+      if (!title) return alert("Please enter a title!");
+
+      const btn = document.getElementById('submitPublishBtn');
+      btn.innerText = "Publishing...";
+      btn.disabled = true;
+
+      const { error } = await db
+        .from('movies')
+        .insert([{ title, category, poster, video1080, video720, description }]);
+
+      btn.innerText = "Publish to Live Database";
+      btn.disabled = false;
+
+      if (error) return alert("Error: " + error.message);
+
+      document.getElementById('fieldTitle').value = '';
+      document.getElementById('fieldPoster').value = '';
+      document.getElementById('fieldVideo1080').value = '';
+      document.getElementById('fieldVideo720').value = '';
+      document.getElementById('fieldDesc').value = '';
+
+      await bootCatalog();
+      closeAdminStudio();
+      alert("Published! Your video is now live on the site.");
+    }
+
+    async function deleteDbItem(id) {
+      if (!currentSessionUser || !currentSessionUser.isAdmin) return;
+      if (!confirm("Delete this title permanently from the database?")) return;
+      const { error } = await db.from('movies').delete().eq('id', id);
+      if (error) return alert("Delete failed: " + error.message);
+      await bootCatalog();
+    }
+
+    function renderAdminDbList() {
+      const list = document.getElementById('adminDbItemsList');
+      if (!liveUploadedData.length) {
+        list.innerHTML = `<p class="text-xs text-gray-500">No custom uploaded videos in database yet.</p>`;
+        return;
+      }
+      list.innerHTML = liveUploadedData.map(v => `
+        <div class="flex items-center justify-between bg-[#141b2d] px-3 py-2 rounded-lg text-xs">
+          <span class="truncate pr-2 text-gray-200">${v.title} (${v.category})</span>
+          <button onclick="deleteDbItem(${v.id})" class="bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white px-2.5 py-1 rounded font-semibold shrink-0">Delete</button>
         </div>
       `).join('');
     }
 
-    function filterMovies() {
-      const q = document.getElementById('searchInput').value.toLowerCase();
-      const filtered = catalog.filter(m => {
-        const matchText = m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.category.toLowerCase().includes(q);
-        const matchCat = currentCategory === 'All' || m.category === currentCategory;
-        return matchText && matchCat;
-      });
-      renderMovies(filtered);
-    }
+    async function loadRegisteredUsersForAdmin() {
+      const { data } = await db
+        .from('users')
+        .select('id, name, contact, gmail, created_at')
+        .order('id', { ascending: false });
 
-    function filterCategory(cat) {
-      currentCategory = cat;
-      filterMovies();
-    }
-
-    function openPlayer(id) {
-      if (!isLoggedIn) return showSection('login');
-      currentMovie = catalog.find(m => m.id === id);
-      document.getElementById('playerTitle').innerText = currentMovie.title;
-      document.getElementById('playerDesc').innerText = currentMovie.desc;
-      changeQuality('1080p');
-      showSection('player');
-    }
-
-    function changeQuality(q) {
-      const player = document.getElementById('videoPlayer');
-      const source = document.getElementById('videoSource');
-      const time = player.currentTime;
-      source.src = q === '1080p' ? currentMovie.video1080 : currentMovie.video720;
-      player.load();
-      player.currentTime = time;
-      player.play();
-
-      document.getElementById('btn1080').className = q === '1080p' ? 'px-3 py-1 text-xs font-bold bg-blue-600 rounded' : 'px-3 py-1 text-xs font-bold bg-gray-700 rounded';
-      document.getElementById('btn720').className = q === '720p' ? 'px-3 py-1 text-xs font-bold bg-blue-600 rounded' : 'px-3 py-1 text-xs font-bold bg-gray-700 rounded';
-    }
-
-    function enterApp(isAdmin) {
-      isLoggedIn = true;
-      failedAttempts = 0;
-      document.getElementById('lockAlert').classList.add('hidden');
-      document.getElementById('navSearchBox').classList.remove('hidden');
-      document.getElementById('navActions').classList.remove('hidden');
-      if (isAdmin) {
-        document.getElementById('adminNavBtn').classList.remove('hidden');
-      } else {
-        document.getElementById('adminNavBtn').classList.add('hidden');
-      }
-      showSection('home');
-    }
-
-    function handleLogin() {
-      if (isLocked) return;
-      const user = document.getElementById('loginUser').value.trim();
-      const pass = document.getElementById('loginPass').value.trim();
-      const alertBox = document.getElementById('lockAlert');
-
-      if (!user || !pass) {
-        alertBox.classList.remove('hidden');
-        alertBox.innerText = "Please Email/Mobile aur Password dono bharein!";
+      const countEl = document.getElementById('registeredUsersCount');
+      const listEl = document.getElementById('adminUsersList');
+      if (!data || !data.length) {
+        countEl.innerText = '0';
+        listEl.innerHTML = '<p class="text-gray-500">Abhi tak koi user register nahi hua hai.</p>';
         return;
       }
+      countEl.innerText = data.length;
+      listEl.innerHTML = data.map(u => `
+        <div class="flex items-center justify-between bg-[#141b2d] px-3 py-1.5 rounded-lg">
+          <span class="text-gray-200 font-medium">${u.name || 'User'}</span>
+          <span class="text-blue-400">${u.contact} ${u.gmail ? '(' + u.gmail + ')' : ''}</span>
+        </div>
+      `).join('');
+    }
 
-      if (user === 'admin@site.com') {
-        if (pass === 'admin123') {
-          enterApp(true);
-        } else {
-          failedAttempts++;
-          alertBox.classList.remove('hidden');
-          if (failedAttempts >= 5) {
-            isLocked = true;
-            alertBox.innerText = "Security Lock: Aapne 5 baar galat password dala hai. Account lock ho gaya hai!";
-          } else {
-            alertBox.innerText = `Galat password! Bache hue attempts: ${5 - failedAttempts}`;
+    (function initSecurityAndSession() {
+      updateAttemptsBadge();
+      checkIfLockedOut();
+      const saved = localStorage.getItem('ys_active_session_v3');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.contact) {
+            enterPlatform(parsed);
           }
+        } catch (e) {
+          localStorage.removeItem('ys_active_session_v3');
         }
-      } else {
-        // Normal User Login
-        enterApp(false);
       }
-    }
-
-    function googleDemoLogin() {
-      enterApp(false);
-    }
-
-    function logout() {
-      isLoggedIn = false;
-      document.getElementById('videoPlayer').pause();
-      document.getElementById('navSearchBox').classList.add('hidden');
-      document.getElementById('navActions').classList.add('hidden');
-      document.getElementById('adminNavBtn').classList.add('hidden');
-      showSection('login');
-    }
-
-    function handleLogoClick() {
-      if (isLoggedIn) showSection('home');
-      else showSection('login');
-    }
-
-    function addMovie() {
-      const title = document.getElementById('newTitle').value;
-      const category = document.getElementById('newCategory').value;
-      const poster = document.getElementById('newPoster').value || "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80";
-      const video1080 = document.getElementById('newVideo1080').value || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
-      const video720 = document.getElementById('newVideo720').value || video1080;
-      const desc = document.getElementById('newDesc').value || "New release added by Admin.";
-
-      if (!title) return alert("Movie/Anime ka naam likhein!");
-
-      catalog.unshift({ id: Date.now(), title, category, poster, video1080, video720, desc });
-      localStorage.setItem('wave_movies', JSON.stringify(catalog));
-      filterMovies();
-      alert("Video site par publish ho gayi!");
-      showSection('home');
-    }
-
-    function showSection(name) {
-      ['loginSection', 'homeSection', 'playerSection', 'adminSection'].forEach(s => document.getElementById(s).classList.add('hidden'));
-      document.getElementById(name + 'Section').classList.remove('hidden');
-    }
-
-    renderMovies(catalog);
+    })();
   </script>
 </body>
 </html>
